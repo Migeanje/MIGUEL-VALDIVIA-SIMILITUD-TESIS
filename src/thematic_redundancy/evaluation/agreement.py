@@ -21,6 +21,14 @@ kappa compares the same two annotators over every item. Since the annotators rot
 pairs (U3), D31 checks Fleiss' kappa against D15's target and reports Cohen's kappa per pair of
 annotators, over the pairs they share, as a diagnostic.
 
+The **interval of Fleiss' kappa** (:func:`fleiss_kappa_interval`, T21 N5, declared on
+2026-12-11 before any label) is a bootstrap percentile interval over the items: the caller
+draws the items with replacement (the labeled-set import uses T22's
+:func:`~thematic_redundancy.redundancy.comparison.resample_indices` with D30's 2,000 resamples,
+seed 7 and 95%), each resample's kappa is Fleiss' kappa of the drawn items, and resamples whose
+ratings all fall in one category are left out and counted. D15's target is still checked on the
+point value; the interval shows its uncertainty.
+
 Undefined values follow the package's convention, ``None`` with a reason: ``"no_items"`` for no
 labeled item, and ``"expected_agreement_is_one"`` when every label falls in one same category,
 so that no disagreement could be expected by chance (``p_e = 1``, kappa is 0 / 0).
@@ -241,6 +249,89 @@ def fleiss_kappa(
         expected_agreement=expected,
         kappa=None if one_category else (observed - expected) / (1.0 - expected),
         undefined_reason="expected_agreement_is_one" if one_category else None,
+    )
+
+
+@dataclass(frozen=True)
+class KappaInterval:
+    """Fleiss' kappa of the items and its bootstrap percentile interval (T21 N5)."""
+
+    kappa: float | None
+    lower: float | None
+    upper: float | None
+    interval: float
+    """Coverage of the percentile interval, strictly between 0 and 1."""
+    resamples: int
+    undefined_resamples: int
+    """Resamples whose kappa is undefined (every rating in one category), left out."""
+
+
+def fleiss_kappa_interval(
+    ratings: Sequence[Sequence[Label]],
+    *,
+    categories: Sequence[Label],
+    resamples: np.ndarray,
+    interval: float,
+) -> KappaInterval:
+    """Return Fleiss' kappa of ``ratings`` and its bootstrap percentile interval.
+
+    Each row of ``resamples`` holds the indices of the items drawn with replacement for one
+    resample; its kappa is :func:`fleiss_kappa` of those items. The interval is the
+    ``(1 - interval) / 2`` and ``1 - (1 - interval) / 2`` quantiles of the defined values, by
+    numpy's default linear interpolation, as the labeled-set F1's interval (T22). A resample
+    whose ratings all fall in one category has no kappa: it is left out and counted. With no
+    defined resample, the interval is ``None``.
+
+    Raises:
+        ValueError: if ``ratings`` or ``categories`` are invalid (see :func:`fleiss_kappa`),
+            ``resamples`` is not a non-empty two-dimensional array of item indices with one
+            column per item, or ``interval`` does not lie strictly between 0 and 1.
+    """
+    if isinstance(interval, bool) or not 0.0 < interval < 1.0:
+        raise ValueError(f"interval must lie strictly between 0 and 1, not {interval!r}")
+    point = fleiss_kappa(ratings, categories=categories)
+    drawn = np.asarray(resamples)
+    if (
+        drawn.ndim != 2
+        or drawn.shape[0] < 1
+        or drawn.shape[1] != point.items
+        or not np.issubdtype(drawn.dtype, np.integer)
+        or (drawn.size and (drawn.min() < 0 or drawn.max() >= point.items))
+    ):
+        raise ValueError(
+            f"resamples must be a non-empty (resamples, {point.items}) array of item indices "
+            f"in [0, {point.items})"
+        )
+    count = drawn.shape[0]
+    result = KappaInterval(
+        kappa=point.kappa,
+        lower=None,
+        upper=None,
+        interval=interval,
+        resamples=count,
+        undefined_resamples=count,
+    )
+    if point.raters_per_item is None:
+        return result
+    raters = point.raters_per_item
+    # (resamples, items, categories): each drawn item's ratings per category, as fleiss_kappa
+    # counts them; the same parts, computed for every resample at once.
+    counts = np.array(point.counts, dtype=np.int64)[drawn]
+    totals = counts.sum(axis=1)
+    shares = totals / totals.sum(axis=1, keepdims=True)
+    observed = (counts * (counts - 1)).sum(axis=2).mean(axis=1) / (raters * (raters - 1))
+    expected = (shares**2).sum(axis=1)
+    defined = np.count_nonzero(totals, axis=1) > 1
+    values = (observed[defined] - expected[defined]) / (1.0 - expected[defined])
+    if not values.size:
+        return result
+    tail = (1.0 - interval) / 2.0
+    lower, upper = np.quantile(values, [tail, 1.0 - tail])
+    return replace(
+        result,
+        lower=float(lower),
+        upper=float(upper),
+        undefined_resamples=int(count - values.size),
     )
 
 

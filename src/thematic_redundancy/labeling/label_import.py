@@ -21,8 +21,11 @@ Three steps of :mod:`.pair_workbooks`' command, run after its ``main`` step:
 :mod:`~thematic_redundancy.evaluation.agreement`: Fleiss' kappa over all the labeled pairs on the
 binary labels, the one checked against D15's target of :data:`KAPPA_TARGET`; Fleiss' kappa on the
 3 levels, a complement; and Cohen's kappa per pair of annotators over the pairs they share,
-binary and 3 levels, unweighted, a diagnostic. The tracked manifest holds each with its parts,
-and how many pairs got each combination of two labels, from which Fleiss' kappa can be computed
+binary and 3 levels, unweighted, a diagnostic. The binary Fleiss' kappa also gets a bootstrap
+percentile interval over the pairs (T21 N5, :func:`binary_kappa_interval`), with D30's
+resampling settings (``experiment.selection.f1``: 2,000 resamples, seed 7, 95%); the target is
+still checked on the point value. The tracked manifest holds each with its parts, and how
+many pairs got each combination of two labels, from which Fleiss' kappa can be computed
 again; no pair id or blind code.
 
 **Disputes.** A pair is disputed when its two labels differ on the 3 levels, not only on the
@@ -51,9 +54,11 @@ from thematic_redundancy.evaluation.agreement import (
     CohenKappa,
     Consensus,
     FleissKappa,
+    KappaInterval,
     cohen_kappa,
     consensus_labels,
     fleiss_kappa,
+    fleiss_kappa_interval,
 )
 from thematic_redundancy.labeling.consensus import (
     ADJUDICATION,
@@ -112,6 +117,7 @@ from thematic_redundancy.labeling.workbook import (
     read_labels,
     screen_notes,
 )
+from thematic_redundancy.redundancy.comparison import BootstrapSettings, resample_indices
 
 KAPPA_TARGET = 0.6
 """D15's target for the agreement, checked as Fleiss' kappa on the binary labels (D31 (a))."""
@@ -330,6 +336,27 @@ def measure_agreement(
     )
 
 
+def kappa_bootstrap(run: Run) -> BootstrapSettings:
+    """Return D30's resampling settings (``experiment.selection.f1``), which the interval of
+    the binary Fleiss' kappa reuses (T21 N5)."""
+    f1 = run.config.experiment.selection.f1
+    return BootstrapSettings(
+        resamples=f1.bootstrap_resamples, seed=f1.bootstrap_seed, interval=f1.interval
+    )
+
+
+def binary_kappa_interval(agreement: Agreement, settings: BootstrapSettings) -> KappaInterval:
+    """Return the binary Fleiss' kappa of the first two labels and its bootstrap percentile
+    interval, over the pairs drawn by T22's :func:`resample_indices` (T21 N5)."""
+    ratings = [(a.label, b.label) for a, b in zip(agreement.first, agreement.second, strict=True)]
+    return fleiss_kappa_interval(
+        ratings,
+        categories=BINARY_CATEGORIES,
+        resamples=resample_indices(len(ratings), settings),
+        interval=settings.interval,
+    )
+
+
 def fleiss_inputs(agreement: Agreement) -> tuple[FleissInputRow, ...]:
     """Return each pair's counts of its first two labels per category."""
     rows = []
@@ -351,7 +378,9 @@ def fleiss_inputs(agreement: Agreement) -> tuple[FleissInputRow, ...]:
     return tuple(rows)
 
 
-def agreement_details(agreement: Agreement) -> dict[str, Any]:
+def agreement_details(
+    agreement: Agreement, interval: KappaInterval, settings: BootstrapSettings
+) -> dict[str, Any]:
     """Return the agreement as the tracked manifest holds it: counts and kappas, no pair id."""
     binary = agreement.fleiss_binary.kappa
 
@@ -373,6 +402,14 @@ def agreement_details(agreement: Agreement) -> dict[str, Any]:
         "kappa_target": KAPPA_TARGET,
         "meets_target": None if binary is None else binary >= KAPPA_TARGET,
         "fleiss_binary": _fleiss_record(agreement.fleiss_binary),
+        "fleiss_binary_interval": {
+            "interval": interval.interval,
+            "resamples": interval.resamples,
+            "seed": settings.seed,
+            "lower": interval.lower,
+            "upper": interval.upper,
+            "undefined_resamples": interval.undefined_resamples,
+        },
         "fleiss_levels": _fleiss_record(agreement.fleiss_levels),
         "cohen": [
             {
@@ -422,7 +459,9 @@ def _kappa_text(kappa: float | None, reason: str | None) -> str:
     return f"{kappa:.3f}" if kappa is not None else f"undefined ({reason})"
 
 
-def agreement_lines(agreement: Agreement) -> list[str]:
+def agreement_lines(
+    agreement: Agreement, interval: KappaInterval, settings: BootstrapSettings
+) -> list[str]:
     """Describe the agreement in counts and kappas, without a pair id."""
     binary = agreement.fleiss_binary
     verdict = (
@@ -437,6 +476,18 @@ def agreement_lines(agreement: Agreement) -> list[str]:
     return [
         f"Fleiss' kappa on the binary labels: {_kappa_text(binary.kappa, binary.undefined_reason)} "
         f"over {binary.items} pairs (target {KAPPA_TARGET}: {verdict})",
+        f"  bootstrap {interval.interval:.0%} interval: "
+        + (
+            "undefined (no resample has a kappa)"
+            if interval.lower is None or interval.upper is None
+            else f"{interval.lower:.3f} to {interval.upper:.3f}"
+        )
+        + f" ({interval.resamples:,} resamples, seed {settings.seed}"
+        + (
+            f", {interval.undefined_resamples:,} without a kappa)"
+            if interval.undefined_resamples
+            else ")"
+        ),
         "Fleiss' kappa on the 3 levels: "
         + _kappa_text(agreement.fleiss_levels.kappa, agreement.fleiss_levels.undefined_reason),
         *(
@@ -630,12 +681,14 @@ def prepare_import_main(run: Run, inputs: WorkbookInputs) -> Prepared:
     )
     labels = label_rows(read, records.layout)
     agreement = measure_agreement(labels, records.assignment)
+    settings = kappa_bootstrap(run)
+    interval = binary_kappa_interval(agreement, settings)
     tables: list[Table] = [
         (in_labels(LABELS_FILE_NAME), labels, AnnotatorLabelRow),
         (in_labels(FLEISS_INPUTS_FILE_NAME), fleiss_inputs(agreement), FleissInputRow),
     ]
     disputed = len(agreement.consensus.needs_adjudication)
-    lines = agreement_lines(agreement)
+    lines = agreement_lines(agreement, interval, settings)
     consensus: tuple[ConsensusLabel, ...] = ()
     if not disputed:
         consensus = consensus_rows(inputs, agreement)
@@ -653,7 +706,7 @@ def prepare_import_main(run: Run, inputs: WorkbookInputs) -> Prepared:
             "consensus_rows": len(consensus),
             "redacted_notes": redactor.redacted,
         },
-        details=agreement_details(agreement),
+        details=agreement_details(agreement, interval, settings),
         tables=tables,
         workbooks={},
         codes=codes,

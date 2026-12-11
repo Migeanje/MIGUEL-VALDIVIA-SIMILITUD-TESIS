@@ -23,7 +23,11 @@ import pyarrow.parquet as pq
 import pytest
 import synthetic_files as files
 
-from thematic_redundancy.evaluation.agreement import cohen_kappa, fleiss_kappa
+from thematic_redundancy.evaluation.agreement import (
+    cohen_kappa,
+    fleiss_kappa,
+    fleiss_kappa_interval,
+)
 from thematic_redundancy.labeling.consensus import LEVELS, ConsensusLabel, final_level
 from thematic_redundancy.labeling.label_import import (
     ADJUDICATION_LABELS_MANIFEST_FILE_NAME,
@@ -44,6 +48,7 @@ from thematic_redundancy.labeling.pair_workbooks import (
     main,
 )
 from thematic_redundancy.labeling.workbook import LABELING_SHEET
+from thematic_redundancy.redundancy.comparison import BootstrapSettings, resample_indices
 from thematic_redundancy.shared.config import load_config
 from thematic_redundancy.shared.storage import ParquetTableStore
 from thematic_redundancy.topic_map.run_experiment import GitState
@@ -269,6 +274,10 @@ def test_import_main_stores_each_annotators_labels_and_with_no_dispute_the_conse
     for secret in secrets_of(project):
         assert secret not in text and secret not in out
     assert "Fleiss' kappa on the binary labels: 1.000 over 120 pairs (target 0.6: met)" in out
+    interval = manifest.details["fleiss_binary_interval"]
+    assert (interval["lower"], interval["upper"]) == (1.0, 1.0)
+    assert (interval["interval"], interval["resamples"], interval["seed"]) == (0.95, 2000, 7)
+    assert "  bootstrap 95% interval: 1.000 to 1.000 (2,000 resamples, seed 7)" in out
 
 
 def test_the_kappas_are_those_of_the_agreement_module_on_the_first_two_labels(
@@ -291,6 +300,24 @@ def test_the_kappas_are_those_of_the_agreement_module_on_the_first_two_labels(
     levels = fleiss_kappa(list(zip(first, other, strict=True)), categories=LEVELS)
     assert details["fleiss_levels"]["kappa"] == levels.kappa
     assert details["meets_target"] == (expected.kappa >= KAPPA_TARGET)
+    ratings = list(zip(binary, binary2, strict=True))
+    settings = BootstrapSettings(resamples=2000, seed=7, interval=0.95)
+    bootstrap = fleiss_kappa_interval(
+        ratings,
+        categories=(1, 0),
+        resamples=resample_indices(len(ratings), settings),
+        interval=0.95,
+    )
+    assert details["fleiss_binary_interval"] == {
+        "interval": 0.95,
+        "resamples": 2000,
+        "seed": 7,
+        "lower": bootstrap.lower,
+        "upper": bootstrap.upper,
+        "undefined_resamples": bootstrap.undefined_resamples,
+    }
+    assert bootstrap.lower is not None and bootstrap.upper is not None
+    assert bootstrap.lower <= expected.kappa <= bootstrap.upper
     for record in details["cohen"]:
         group = tuple(record["annotators"])
         mine = [i for i, p in enumerate(assignment) if (p.annotator_a, p.annotator_b) == group]
@@ -804,6 +831,7 @@ def test_the_manifests_are_plain_json_of_aggregates(project: Path) -> None:
         "kappa_target",
         "meets_target",
         "fleiss_binary",
+        "fleiss_binary_interval",
         "fleiss_levels",
         "cohen",
         "combinations",

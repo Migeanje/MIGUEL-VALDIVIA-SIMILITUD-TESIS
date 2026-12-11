@@ -676,7 +676,9 @@ uv run python -m thematic_redundancy.labeling.pair_workbooks import-adjudication
   written. It stores one row per pair and annotator, with the 3-level label and the binary one
   (1 for `Redundante` only), and each pair's Fleiss' kappa inputs, and reports the agreement on
   the first two labels (D31, D34 (9)): Fleiss' kappa over all the labeled pairs on the binary
-  labels, checked against D15's target of 0.6; Fleiss' kappa on the 3 levels; and Cohen's kappa
+  labels, checked against D15's target of 0.6, with its bootstrap 95% interval over the pairs
+  (T21 N5: 2,000 resamples, seed 7, the settings of T22's F1 interval; the target is still
+  checked on the point value); Fleiss' kappa on the 3 levels; and Cohen's kappa
   per pair of annotators, over the pairs they share, as a diagnostic. A pair is disputed when its
   two levels differ. With no disputed pair, it also writes the consensus labels.
 - **`adjudication`** gives each disputed pair to an annotator who did not label it: with 3
@@ -696,7 +698,7 @@ uv run python -m thematic_redundancy.labeling.pair_workbooks import-adjudication
 | `data/labels/labeled_set/<snapshot_id>/adjudication_layout.parquet`, `workbooks/desempate_anotador_<k>.xlsx` | The adjudication workbooks and their pairs | No |
 | `data/labels/labeled_set/<snapshot_id>/labels/adjudication_labels.parquet` | The third label of each disputed pair | No |
 | `data/labels/labeled_set/<snapshot_id>/labels/consensus.parquet` | T22's input, one row per pair of the labeled set: `pair_id`, `label_3` (`Redundante`, `Relacionado` or `No relacionado`), `label` (1 for `Redundante`), `source` (`agreement` or `adjudication`); written only when every pair has a final label | No |
-| `results/labeled_set/<snapshot_id>/workbooks/main_labels_manifest.json`, `adjudication_manifest.json`, `adjudication_labels_manifest.json` | Each step's manifest: the kappas with their parts, how many pairs got each combination of two labels (from which Fleiss' kappa can be computed again), the confusion tables per pair of annotators, the disputed and adjudicated counts and the final levels; the SHA-256 of every input, returned workbook and record | Yes |
+| `results/labeled_set/<snapshot_id>/workbooks/main_labels_manifest.json`, `adjudication_manifest.json`, `adjudication_labels_manifest.json` | Each step's manifest: the kappas with their parts (and the binary Fleiss' kappa's bootstrap interval), how many pairs got each combination of two labels (from which Fleiss' kappa can be computed again), the confusion tables per pair of annotators, the disputed and adjudicated counts and the final levels; the SHA-256 of every input, returned workbook and record | Yes |
 
 ## Redundancy threshold and stage 2 of the winner
 

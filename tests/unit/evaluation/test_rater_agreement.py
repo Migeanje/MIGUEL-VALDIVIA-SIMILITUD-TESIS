@@ -25,6 +25,7 @@ from thematic_redundancy.evaluation.agreement import (
     cohen_kappa,
     consensus_labels,
     fleiss_kappa,
+    fleiss_kappa_interval,
 )
 
 SEED = 20261019
@@ -483,3 +484,78 @@ def test_invalid_consensus_arguments_raise(pair_ids, first, second, message) -> 
 def test_invalid_fleiss_arguments_raise(ratings, categories, message) -> None:
     with pytest.raises(ValueError, match=message):
         fleiss_kappa(ratings, categories=categories)
+
+
+# --- The bootstrap interval of Fleiss' kappa (T21 N5) -----------------------------------------
+
+
+def test_each_resample_is_fleiss_kappa_of_its_drawn_items_and_the_interval_their_percentiles() -> (
+    None
+):
+    rng = np.random.default_rng(SEED)
+    truth = rng.integers(0, 2, size=60)
+    other = np.where(rng.random(60) < 0.8, truth, 1 - truth)
+    ratings = [(int(a), int(b)) for a, b in zip(truth, other, strict=True)]
+    resamples = np.random.default_rng(7).integers(0, 60, size=(200, 60))
+
+    result = fleiss_kappa_interval(ratings, categories=(1, 0), resamples=resamples, interval=0.9)
+
+    values = [fleiss_kappa([ratings[i] for i in row], categories=(1, 0)).kappa for row in resamples]
+    assert all(value is not None for value in values)
+    lower, upper = np.quantile(values, [0.05, 0.95])
+    assert result.kappa == fleiss_kappa(ratings, categories=(1, 0)).kappa
+    assert result.lower == pytest.approx(lower, abs=1e-12)
+    assert result.upper == pytest.approx(upper, abs=1e-12)
+    assert (result.interval, result.resamples, result.undefined_resamples) == (0.9, 200, 0)
+
+
+def test_resamples_with_every_rating_in_one_category_are_left_out_and_counted() -> None:
+    ratings = [(1, 1), (0, 0), (0, 0)]
+    resamples = np.array([[0, 1, 2], [1, 1, 2], [0, 0, 0], [1, 2, 0]])
+
+    result = fleiss_kappa_interval(ratings, categories=(1, 0), resamples=resamples, interval=0.95)
+
+    assert result.undefined_resamples == 2
+    assert result.lower == result.upper == 1.0
+
+
+def test_no_defined_resample_gives_no_interval() -> None:
+    result = fleiss_kappa_interval(
+        [(0, 0), (0, 0)], categories=(1, 0), resamples=np.zeros((5, 2), dtype=int), interval=0.95
+    )
+
+    assert (result.kappa, result.lower, result.upper) == (None, None, None)
+    assert (result.resamples, result.undefined_resamples) == (5, 5)
+
+
+def test_no_items_give_no_interval() -> None:
+    result = fleiss_kappa_interval(
+        [], categories=(1, 0), resamples=np.zeros((4, 0), dtype=int), interval=0.95
+    )
+
+    assert (result.kappa, result.lower, result.upper, result.undefined_resamples) == (
+        None,
+        None,
+        None,
+        4,
+    )
+
+
+@pytest.mark.parametrize(
+    ("resamples", "interval", "message"),
+    [
+        (np.zeros((3, 2), dtype=int), 0.95, "resamples"),
+        (np.zeros(3, dtype=int), 0.95, "resamples"),
+        (np.full((2, 3), 3), 0.95, "resamples"),
+        (np.full((2, 3), -1), 0.95, "resamples"),
+        (np.zeros((0, 3), dtype=int), 0.95, "resamples"),
+        (np.zeros((2, 3), dtype=int), 1.0, "interval"),
+        (np.zeros((2, 3), dtype=int), 0.0, "interval"),
+        (np.zeros((2, 3), dtype=int), True, "interval"),
+    ],
+)
+def test_invalid_interval_arguments_raise(resamples, interval, message) -> None:
+    with pytest.raises(ValueError, match=message):
+        fleiss_kappa_interval(
+            [(1, 0), (0, 0), (1, 1)], categories=(1, 0), resamples=resamples, interval=interval
+        )
