@@ -34,7 +34,8 @@ are shown in code order, so the code says nothing about the stratum or the draw.
 **Anonymization.** The texts are titles, and in B's proposals the abstract, objectives and
 keywords (A's cases show keywords too); never a person, a doc code, a uuid, a handle or a link.
 :func:`check_texts` refuses any rendered text that holds a person's name form or ORCID of the
-snapshot (:func:`person_strings`, searched without word boundaries, D34 (1)) or an identifier
+snapshot (:func:`~thematic_redundancy.corpus.profile.person_strings`, the strings of the
+workbooks' name guard, searched without word boundaries, D34 (1)) or an identifier
 of a thesis, so a hit stops the generation. Nothing here reads or writes a file.
 """
 
@@ -42,14 +43,16 @@ import csv
 import io
 import re
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Self
 
 import numpy as np
 
-from thematic_redundancy.corpus.profile import PERSON_KEYS, leaked_strings, sensitive_strings
-from thematic_redundancy.corpus.snapshot import SnapshotRecord
+from thematic_redundancy.corpus.profile import leaked_strings
+
+# The samples' name guard uses the workbooks' strings, declared once in corpus.profile.
+from thematic_redundancy.corpus.profile import person_strings as person_strings
 from thematic_redundancy.evaluation.clustering_metrics import NOISE_LABEL
 from thematic_redundancy.gaps.results_store import GapRow
 from thematic_redundancy.gaps.stability import GapSupport
@@ -954,22 +957,6 @@ def composition(
 
 
 # --- Guards ---------------------------------------------------------------------------------
-
-
-def person_strings(records: Iterable[SnapshotRecord]) -> frozenset[str]:
-    """Return the snapshot's person-name forms and ORCID iDs, case folded:
-    :func:`~thematic_redundancy.corpus.profile.sensitive_strings` of the records reduced to
-    their author, advisor and juror names and their ORCID fields, so without the titles and
-    abstracts that the samples show."""
-    reduced = []
-    for record in records:
-        kept = {
-            key: values
-            for key, values in record.metadata.items()
-            if key in PERSON_KEYS or key.casefold().endswith(".orcid")
-        }
-        reduced.append(record.model_copy(update={"metadata": kept}))
-    return sensitive_strings(reduced)
 
 
 def check_texts(

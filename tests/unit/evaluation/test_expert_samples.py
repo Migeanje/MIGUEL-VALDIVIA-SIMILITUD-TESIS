@@ -943,6 +943,13 @@ def test_the_person_strings_are_the_names_and_orcids_without_titles_or_abstracts
     assert not any("título inventado" in item or "resumen inventado" in item for item in found)
 
 
+def test_the_samples_name_guard_reuses_the_profile_person_strings() -> None:
+    from thematic_redundancy.corpus import profile
+
+    # Declared once (the T31 follow-up): the samples' guard and the workbooks' guard share it.
+    assert person_strings is profile.person_strings
+
+
 def test_the_guard_stops_on_a_name_even_glued_to_other_letters() -> None:
     persons = frozenset({"nombre inventado plantado"})
     texts = {"muestra_a.md": "Título: estudio deNombre  Inventado Plantados", "muestra_b.md": "ok"}
