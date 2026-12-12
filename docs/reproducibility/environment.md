@@ -169,6 +169,11 @@ statistics (`browser.gatherUsageStats = false`), runs the server headless on `lo
 only, with no file watcher and no rerun on save, and shows an error's type, never its
 traceback, in the browser. The app serves port 8501 unless `--server.port` picks another.
 
+Memory (M, 2026-12-12, on this machine): the app's process held about 252 MB with the map
+and the gaps loaded, and peaked at 2,522 MB once the first query loaded the winner's model
+(mpnet); it stayed near 2.4 GB afterwards. A host for the app therefore needs about 3 GB of
+memory or more (estimate), which rules out hosts that give 1 or 2 GB.
+
 ## Docker
 
 There is no Docker image yet: the project runs natively, and the Dockerfile is planned for T29
