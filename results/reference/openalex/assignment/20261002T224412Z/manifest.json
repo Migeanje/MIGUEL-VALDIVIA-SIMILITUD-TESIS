@@ -1,0 +1,76 @@
+{
+  "snapshot_id": "20261002T224412Z",
+  "download_id": "20261106T232105Z",
+  "winner": "C4",
+  "representation": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+  "model_revision": "4328cf26390c98c5e3c738b4460a05b95f4911f5",
+  "provisional": true,
+  "settings": {
+    "top_k": 3,
+    "review_sample_per_program": 6,
+    "seed": 20261211
+  },
+  "mapping": {
+    "topic_title": "display_name",
+    "topic_abstract": "description",
+    "topic_objectives": "empty",
+    "topic_keywords": "not used",
+    "nearest": "cosine of the document vector with the topic's vector, an exact tie to the lower topic number",
+    "sample": "random.Random(\"<seed>:<program>\"), uniform without replacement from the program's sorted doc codes"
+  },
+  "config_sha256": "898ebac8b3eda4ab3d1b6e4d7b081f2c27bb80037e09d78cb7a3f9d4a5d9e164",
+  "git_commit": "4e7607c074566e8951f7321fa7230d324110a881",
+  "git_dirty": [
+    "README.md",
+    "config/default.yaml",
+    "docs/reproducibility/configuration.md",
+    "docs/reproducibility/how_to_run.md",
+    "docs/reproducibility/results_index.md",
+    "src/thematic_redundancy/shared/config.py",
+    "tests/unit/test_config.py",
+    "src/thematic_redundancy/reference/openalex_assign.py",
+    "src/thematic_redundancy/reference/topic_assignment.py",
+    "tests/unit/reference/assignment_fakes.py",
+    "tests/unit/reference/test_openalex_assign.py",
+    "tests/unit/reference/test_topic_assignment.py"
+  ],
+  "counts": {
+    "theses": 744,
+    "topics": 4516,
+    "programs": 5,
+    "assignment_rows": 2232,
+    "subfield_rows": 161,
+    "review_sample": 30
+  },
+  "inputs": {
+    "topics.jsonl": "5efacdd5c6e3f5aad63c91f97b054d34d232c3075eb43557a723150b2dda284d",
+    "topics_manifest.json": "9724fca3171399237c2200b826b801e35b2176f253cf31bac64c094ea47a70e2",
+    "embeddings_manifest.json": "b6a6ec9598d73e6c04b3b13ee359791787242c1f2c4c42b4d9f47a2b56441e8e",
+    "chunks_manifest.json": "2c2939693e89394ba1d2c6206f140fadf953e9d2f0bdc4e9aa0c299c958e039f",
+    "fichas_manifest.json": "cf5926cb80861de76c402c2c8d683b92f51ed0274eb17aab2366dc4aa0368512",
+    "t19_manifest.json": "05f4182a0228303447645e8520f4080a8c657f9c8246ff638478cdc3bdd1d531",
+    "default.yaml": "898ebac8b3eda4ab3d1b6e4d7b081f2c27bb80037e09d78cb7a3f9d4a5d9e164",
+    "metadata.jsonl": "d88839012df3e6f3bd7ee08f90c8e1f3b6588cf75386127dde52f429b4d9d932"
+  },
+  "files": {
+    "subfields_by_program.parquet": "034971d17961fec41a281fcbee84c2af4f1930692e564ca5b31406866d16fc93",
+    "summary.md": "0dec49a4c58dbc707c253d4ea2e0c693a1278467b4bb9e54ccf29ed287291974"
+  },
+  "data_files": {
+    "assignment.parquet": "97b7e596f4f108ff2a87f40aee344c9d662d94f1ba67888da6d6655271f10f4f",
+    "revision_temas_openalex.xlsx": "8ed71e34d1d9163d3f84b1b5e1295df8b93510562c689e836704684ef0427639"
+  },
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.5.3",
+    "openpyxl": "3.1.5",
+    "pyarrow": "25.0.1",
+    "pydantic": "2.13.5",
+    "sentence-transformers": "6.1.0",
+    "torch": "2.14.1+cpu"
+  },
+  "started_at": "2026-12-12T02:53:33Z",
+  "finished_at": "2026-12-12T02:59:52Z",
+  "seconds": 379.429,
+  "represent_seconds": 318.674
+}

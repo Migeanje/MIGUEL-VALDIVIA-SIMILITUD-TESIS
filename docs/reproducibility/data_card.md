@@ -197,7 +197,10 @@ downloaded data, so it follows the snapshot's split: the topic records as OpenAl
 (CC0) go to `data/raw/openalex/topics/<download id>/topics.jsonl`, and only their manifest,
 with counts and digests, to `results/reference/openalex/topics/<download id>/manifest.json`
 (`openalex_topics`). Download `20261106T232105Z`, of 2026-11-06, holds 4,516 topics in
-38,214,080 B (M).
+38,214,080 B (M). The assignment of the theses to those topics (`openalex_assign`,
+2026-12-12) keeps which thesis went to which topic, and the review workbook, which shows
+the sampled theses' titles, in the gitignored `data/processed/<id>/openalex/`; only each
+program's subfield counts, with OpenAlex's public names, are tracked.
 
 `.gitignore` also ignores the run locks that the commands leave beside their output folders
 (`results/**/.lock`). `.dockerignore` keeps `data/`, `tessdata/`, `results/` and `odd/` out of

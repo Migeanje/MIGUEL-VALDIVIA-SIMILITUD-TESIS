@@ -381,3 +381,14 @@ openalex:
   timeout_seconds: 30.0
   max_retries: 3
   backoff_seconds: 2.0
+
+# Assignment of each thesis to its nearest OpenAlex topics, offline (T25, D17, U5, R7). Every
+# thesis keeps its top_k topics by the cosine of the winner's document vectors with the topic's
+# vector, which the app's query view builds from the topic's name and description; rank 1 gives
+# the program's subfield table that the user reviews. The manual check of the Spanish-English
+# match draws review_sample_per_program theses of each program (all of them when it has fewer)
+# with random.Random("<seed>:<program>").
+openalex_assignment:
+  top_k: 3
+  review_sample_per_program: 6
+  seed: 20261211

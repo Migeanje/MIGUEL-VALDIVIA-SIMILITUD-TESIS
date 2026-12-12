@@ -63,10 +63,10 @@ step").
 |---|---|---|
 | The calibration meeting and the pilot's import, then the annotators' workbooks (steps 21 to 24) | T20b's steps | The meeting's date (D34 (7)); U3, `labeling.annotators` |
 | The labeling round: two annotators per pair, then the import, Fleiss' κ, the adjudication of the disputed pairs and the consensus labels (steps 25 to 29) | T21, with T20c's steps | The annotators (U3) |
-| The T22 real run: τ by 5-fold cross-validation with a bootstrap interval, SBERT against TF-IDF, and stage 2 of the selection, which confirms or replaces the provisional winner C4 (step 30) | T22 | The consensus labels of T21; the user's confirmation of the four calibration values (SR-T22-1) |
+| The T22 real run: τ by 5-fold cross-validation with a bootstrap interval, SBERT against TF-IDF, and stage 2 of the selection, which confirms or replaces the provisional winner C4 (step 30) | T22 | The consensus labels of T21 (the calibration values were confirmed on 2026-11-08, SR-T22-1) |
 | The app's redundancy verdict at τ | T28 | The T22 run |
-| A rerun of the T19-based outputs if stage 2 changes the model: the gap run and the temporal split | T22, T24a, T27 | The T22 run |
-| The rest of the OpenAlex reference: the subfields mapped to each program, the theses assigned to topics and the untouched topics ranked, and the official-lines coverage view (the Topics list itself was downloaded on 2026-11-06, `20261106T232105Z`) | T25 | U5, U1 |
+| A rerun of the T19-based outputs if stage 2 changes the model: the gap run, the temporal split and the OpenAlex assignment | T22, T24a, T27, T25 | The T22 run |
+| The rest of the OpenAlex reference: the user's review of the subfields proposed for each program and of the sample of assigned theses, the untouched topics ranked, and the official-lines coverage view (the Topics list was downloaded on 2026-11-06, `20261106T232105Z`, and the theses were assigned to its topics on 2026-12-12, provisional with the winner) | T25 | U5, R7's sample, U1 |
 | The Dockerfile and its run guide | T29 | — |
 | The expert validation: Aiken's V with the judges, the session, the questionnaire analysis and the success criteria | T30 to T32 | The expert panel (U6) |
 | The ledger's open measurements: labeling hours, the Docker build; optionally, the stopword script's time | T21, T29, T11 | Those tasks |

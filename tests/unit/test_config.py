@@ -679,6 +679,49 @@ def test_the_openalex_block_leaves_the_harvest_settings_alone(
     assert repository.request_interval_seconds == 1.0
 
 
+def test_the_openalex_assignment_block_declares_t25s_second_slice_values() -> None:
+    assignment = load_config(DEFAULT_CONFIG_PATH).openalex_assignment
+
+    assert assignment.model_dump() == {
+        "top_k": 3,
+        "review_sample_per_program": 6,
+        "seed": 20261211,
+    }
+
+
+@pytest.mark.parametrize("key", ["top_k", "review_sample_per_program", "seed"])
+def test_every_openalex_assignment_value_must_be_declared(
+    raw_default: dict[str, Any], tmp_path: Path, key: str
+) -> None:
+    del raw_default["openalex_assignment"][key]
+
+    with pytest.raises(ValidationError, match=f"openalex_assignment.{key}"):
+        load_variant(tmp_path, raw_default)
+
+
+def test_the_openalex_assignment_block_is_outside_the_experiment_declaration(
+    raw_default: dict[str, Any], tmp_path: Path
+) -> None:
+    declared = load_config(DEFAULT_CONFIG_PATH).experiment_declaration_sha256()
+    raw_default["openalex_assignment"].update(
+        {"top_k": 5, "review_sample_per_program": 10, "seed": 1}
+    )
+
+    assert load_variant(tmp_path, raw_default).experiment_declaration_sha256() == declared
+
+
+def test_the_openalex_assignment_block_leaves_the_download_settings_alone(
+    raw_default: dict[str, Any], tmp_path: Path
+) -> None:
+    raw_default["openalex_assignment"].update({"top_k": 7, "seed": 5})
+
+    config = load_variant(tmp_path, raw_default)
+
+    assert config.openalex.per_page == 200
+    assert config.openalex.max_retries == 3
+    assert config.expert_samples.seed == 20261031
+
+
 def test_a_rare_share_not_below_the_present_share_is_rejected(
     raw_default: dict[str, Any], tmp_path: Path
 ) -> None:
@@ -746,6 +789,7 @@ def test_kmeans_sweep_with_bounds_outside_the_contract_is_rejected(
         "proposal.unexpected_key",
         "expert_samples.unexpected_key",
         "openalex.unexpected_key",
+        "openalex_assignment.unexpected_key",
     ],
 )
 def test_unknown_keys_are_rejected(
@@ -1148,6 +1192,12 @@ def test_harvest_settings_take_their_defaults_when_omitted(
         ("openalex.backoff_seconds", 0.5),
         ("openalex.backoff_seconds", 60.5),
         ("openalex.base_url", "not a url"),
+        ("openalex_assignment.top_k", 0),
+        ("openalex_assignment.top_k", 21),
+        ("openalex_assignment.review_sample_per_program", 0),
+        ("openalex_assignment.review_sample_per_program", 51),
+        ("openalex_assignment.seed", -1),
+        ("openalex_assignment.seed", 2**32),
     ],
 )
 def test_values_outside_the_contract_are_rejected(
@@ -1210,6 +1260,10 @@ def test_values_outside_the_contract_are_rejected(
         ("openalex.per_page", 200.0, "int_type"),
         ("openalex.max_retries", True, "int_type"),
         ("openalex.timeout_seconds", "30", "float_type"),
+        ("openalex_assignment.top_k", "3", "int_type"),
+        ("openalex_assignment.top_k", 3.0, "int_type"),
+        ("openalex_assignment.review_sample_per_program", True, "int_type"),
+        ("openalex_assignment.seed", "20261211", "int_type"),
     ],
 )
 def test_numeric_fields_refuse_values_of_another_type(
@@ -1288,6 +1342,12 @@ def test_the_global_safe_loader_still_reads_plain_exponents_as_text() -> None:
         ("openalex.max_retries", 10),
         ("openalex.backoff_seconds", 1.0),
         ("openalex.backoff_seconds", 60.0),
+        ("openalex_assignment.top_k", 1),
+        ("openalex_assignment.top_k", 20),
+        ("openalex_assignment.review_sample_per_program", 1),
+        ("openalex_assignment.review_sample_per_program", 50),
+        ("openalex_assignment.seed", 0),
+        ("openalex_assignment.seed", 2**32 - 1),
         ("ocr.dpi", 72),
         ("ocr.dpi", 600),
         ("extraction.min_text_chars", 1),

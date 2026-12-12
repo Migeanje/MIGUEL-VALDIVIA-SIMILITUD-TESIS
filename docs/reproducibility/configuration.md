@@ -15,15 +15,15 @@ user (plan "Next step").
 
 | Fact | Value |
 |---|---|
-| SHA-256 of `config/default.yaml` | `2bc2c20014df96ac4d287e9f6f0c3cc3de1daeb0c1b826c68c0db49b9e828f5f` (M): the file since `16866f9`, T25's first slice, which added `openalex`; `cba05e394ecfa41475218aa682053dc3118fd2a74622feade47ba444a1f291e1` from `2d41c2c` to `a26fa9e` |
+| SHA-256 of `config/default.yaml` | `898ebac8b3eda4ab3d1b6e4d7b081f2c27bb80037e09d78cb7a3f9d4a5d9e164` (M): the file with T25's second slice, which added `openalex_assignment`; `2bc2c20014df96ac4d287e9f6f0c3cc3de1daeb0c1b826c68c0db49b9e828f5f` from `16866f9`, T25's first slice, which added `openalex`; `cba05e394ecfa41475218aa682053dc3118fd2a74622feade47ba444a1f291e1` from `2d41c2c` to `a26fa9e` |
 | Experiment declaration SHA-256 | `b974c54c3378c8fe02f7983323f0d58fa7672e4ca7d1999df15f708d2b76850b`, unchanged since D30 |
-| Blocks | 24 (M), in the order of the table below |
+| Blocks | 25 (M), in the order of the table below |
 | Loader | `load_config`: a YAML key written twice in one mapping is refused, and each block is a validated pydantic model with bounds |
 | Changing a value | Log it in the plan's "Initial configuration"; a pinned value needs a new decision |
 
 Each run manifest records the SHA-256 of the file it read, so a rerun can be matched with the
-configuration of its commit. Since the gap run, the file changed six times (M: each value
-equals `git show <commit>:config/default.yaml`):
+configuration of its commit. Since the gap run, the file changed seven times (M: each value
+equals `git show <commit>:config/default.yaml`, but the last row, which waits for its commit):
 
 | Commit | SHA-256 | What the commit added | Recorded by |
 |---|---|---|---|
@@ -34,6 +34,7 @@ equals `git show <commit>:config/default.yaml`):
 | `af46c30` | `27dec213f1b1703d88b9f78493298e946f22ff6c1e49e676049f09a96a950c1a` | The key `labeling.annotators` | The pilot workbook's manifest (run at `7a9fe30`) |
 | `2d41c2c` | `cba05e394ecfa41475218aa682053dc3118fd2a74622feade47ba444a1f291e1` | The `expert_samples` block | The expert samples' gitignored manifest (run at `2e8f9df`, which holds this file; D: the command records `default.yaml` among its inputs) |
 | `16866f9` | `2bc2c20014df96ac4d287e9f6f0c3cc3de1daeb0c1b826c68c0db49b9e828f5f` | The `openalex` block | The OpenAlex Topics download's manifest, `config_sha256` (download `20261106T232105Z`) |
+| T25's second slice | `898ebac8b3eda4ab3d1b6e4d7b081f2c27bb80037e09d78cb7a3f9d4a5d9e164` | The `openalex_assignment` block | The OpenAlex assignment's manifest, `config_sha256` (snapshot `20261002T224412Z`, run on 2026-12-12) |
 
 ## Blocks of `config/default.yaml`
 
@@ -65,6 +66,7 @@ In file order. "Read by" names the commands of the [how-to-run guide](how_to_run
 | `temporal` | `split_year` 2025, `sample` (`seed` 20261027, `size` 40, `atypical` 10, `program_floor` 2) | The temporal split: the winner fitted on 2021–2024, the theses of 2025–2026 assigned to it; and the expert sample's size, atypical quota and floor per program. Not gap rule (d)'s `gaps.temporal_split_year` | O04, D30 E3, T27 | `run_temporal` |
 | `expert_samples` | `seed` 20261031, `assignments_per_program` 2, `group_examples` 3, `queries_per_program` 1, `ranking_size` 5, `topics` 6, `topic_examples` 5, `gaps_per_rule` 2, `gap_examples` 3, `terms` 10, `saturation_method` linear, `saturation_boundary` lower | The sizes and draws of samples A to D of the expert session | T31, `docs/expert_session/muestras_anonimizadas.md`; the user kept sample B's maps as built (SR-T31b-1, 2026-10-29) | `run_expert_samples` |
 | `openalex` | `base_url` https://api.openalex.org, `per_page` 200 (1–200), `request_interval_seconds` 1.0 (1.0–60.0), `timeout_seconds` 30.0 (1.0–300.0), `max_retries` 3 (0–10), `backoff_seconds` 2.0 (1.0–60.0) | The one-time download of the OpenAlex Topics list and the politeness of its requests, as `repository` does for the harvest; `base_url` must be https and hold no query, fragment, user name or password, since the download sends no personal data. Every value must be declared | T25, D17, U8 | `openalex_topics` |
+| `openalex_assignment` | `top_k` 3 (1–20), `review_sample_per_program` 6 (1–50), `seed` 20261211 | The offline assignment of each thesis to its nearest OpenAlex topics: how many topics each thesis keeps (rank 1 gives the subfields of each program that the user reviews) and the size and seed of the sample drawn for the manual check of the Spanish-English match. Every value must be declared. Provisional with the winner until T22 confirms it | T25, D17, U5, R7 | `openalex_assign` |
 
 The `expected` counts of `fichas`, `chunking`, `embedding` and `tfidf` hold for the snapshot
 they name only; another snapshot needs its own counts, or the build stops. The
@@ -76,7 +78,7 @@ The declaration (D30, fixed on 2026-10-19 before any run) is the whole `experime
 the values it reuses from other blocks: `umap`, `kmeans`, `hdbscan`, `seeds`,
 `embedding.models`, `embedding.document_vector` and `tfidf.document_vector`. The blocks added
 since (`redundancy`'s new keys, `proposal`, `temporal`, `expert_samples`,
-`labeling.annotators` and `openalex`) are outside it, so its SHA-256 did not change.
+`labeling.annotators`, `openalex` and `openalex_assignment`) are outside it, so its SHA-256 did not change.
 
 | Check | Where | What it does |
 |---|---|---|
@@ -112,6 +114,7 @@ inputs give the same outputs.
 | The same | `labeling.seed` | The workbooks: each workbook's pair order, `random.Random("<seed>:order:<workbook>")`, and each pair's sides, `random.Random("<seed>:sides:<pair id>")`; the assignment of the labeled pairs to the pairs of annotators, `"<seed>:assignment:<pool>"`; the order in which disputed pairs go to adjudicators, `"<seed>:adjudication"` | `labeling/workbook.py`, `labeling/assignment.py`, `labeling/label_import.py`, through `pair_workbooks` (T20b, T20c) |
 | 20261027 | `temporal.sample.seed` | The expert sample of 40 later theses: `numpy.random.default_rng(seed)` | `topic_map/temporal.py`, through `run_temporal` (T27) |
 | 20261031 | `expert_samples.seed` | Samples A to D: sample k draws from `numpy.random.default_rng([seed, k])`, k 1 to 4, so one sample's sizes leave the others' draws alone | `evaluation/expert_samples.py`, through `run_expert_samples` (T31; run on 2026-10-29) |
+| 20261211 | `openalex_assignment.seed` | The manual-check sample of the OpenAlex assignment: for each program, `random.Random("<seed>:<program>")` draws `review_sample_per_program` theses without replacement from the program's sorted doc codes | `reference/topic_assignment.py`, through `openalex_assign` (T25) |
 
 One random choice has no seed, by design: the blind code of each drawn pair (two letters and
 three digits, `secrets.choice` in `labeling/workbook.py`) must be unrelated to the pair id. The

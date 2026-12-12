@@ -1046,6 +1046,19 @@ class OpenAlexConfig(_FrozenModel):
         return value
 
 
+class OpenAlexAssignmentConfig(_FrozenModel):
+    """The assignment of each thesis to its nearest OpenAlex topics, and the manual check of a
+    sample of it (T25, D17, U5, R7). Every random choice derives from ``seed``."""
+
+    top_k: Annotated[StrictInt, Field(ge=1, le=20)]
+    """Nearest OpenAlex topics kept for each thesis, by cosine; rank 1 is the nearest."""
+    review_sample_per_program: Annotated[StrictInt, Field(ge=1, le=50)]
+    """Theses of each program drawn for the manual check of the Spanish-English match (R7), at
+    most; a program with fewer theses gives all of them."""
+    seed: Seed
+    """Seed of the review sample: ``random.Random("<seed>:<program>")`` for each program."""
+
+
 class AppConfig(_FrozenModel):
     """Complete, validated configuration of one analysis run."""
 
@@ -1073,6 +1086,7 @@ class AppConfig(_FrozenModel):
     temporal: TemporalConfig
     expert_samples: ExpertSamplesConfig
     openalex: OpenAlexConfig
+    openalex_assignment: OpenAlexAssignmentConfig
 
     @field_validator("seeds")
     @classmethod

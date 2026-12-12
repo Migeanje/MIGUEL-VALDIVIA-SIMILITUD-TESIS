@@ -9,7 +9,8 @@ stale data.
 Only the machine setup, the corpus acquisition and the one-time download of the OpenAlex
 Topics reference need the network. Steps 3 to 30 and the app run offline, from the frozen
 snapshot, the pseudonym key and, for steps 9, 22, 26 and 29, the workbooks that people filled.
-The OpenAlex download is not a numbered step: no step of this guide reads it yet (T25).
+The OpenAlex download and the assignment of the theses to its topics (`openalex_assign`, offline)
+are not numbered steps: no numbered step reads them yet (T25).
 
 Times are wall-clock times from the ledger, [`docs/processing_costs.md`](../processing_costs.md),
 on the laptop described in the [environment](environment.md). Commands are the README's, unless
@@ -28,7 +29,7 @@ the step says otherwise. On snapshot `20261002T224412Z`, steps 1 to 20 have run 
 
 Every command takes `--project-root` (default: the current directory) and, except
 `ocr_assets` and `openalex_topics`, `--snapshot-id` (default: the snapshot harvested last);
-`openalex_topics` takes `--download-id` instead. `pair_workbooks` takes
+`openalex_topics` takes `--download-id` instead, and `openalex_assign` takes both. `pair_workbooks` takes
 them after its step's name, and the app after a `--`. Run `--help` on any of them for the rest.
 
 ## Network and authorization
@@ -52,6 +53,7 @@ These refuse to run twice, by design:
 |---|---|
 | 1. `harvest` | A snapshot that already exists: snapshots are never overwritten. A new run writes a new snapshot, named by default after its UTC harvest time |
 | `openalex_topics` | A download id whose data folder or manifest exists: a download is never overwritten. A new run, named by default after its UTC retrieval time, is a new remote operation and needs its own authorization (U8) |
+| `openalex_assign` | An existing assignment of the snapshot: its manifest, or its workbook, which may hold verdicts. Move the earlier records away to assign again |
 | 7. `locate_objectives --make-sample` | An existing verification workbook, which may hold verdicts |
 | 10. `build_fichas`, first run | Nothing, but it creates `data/interim/pseudonym.key`, which is never overwritten; a key file of the wrong size stops every later build |
 | 17. `draw_pairs` | An earlier draw of the snapshot: a draw is a one-time event. To draw again, move the earlier draw's records away first |
@@ -118,8 +120,28 @@ uv run python -m thematic_redundancy.reference.openalex_topics
 | `openalex_topics` (T25, D17) | `openalex`; the network | `data/raw/openalex/topics/<download_id>/topics.jsonl` (gitignored), `results/reference/openalex/topics/<download_id>/manifest.json` (tracked) | One-time per download id; nothing is written unless the records number OpenAlex's `meta.count` with unique topic ids. HTTP 401 or 403, or HTTP 429 after the retries, stops it with the status named: ask the user before using a credential | Run once, download `20261106T232105Z` (2026-11-06): 4,516 topics in 23 pages and 23 requests, 38.4 s (M) |
 
 The manifest records the commit and the changed paths of the code, so commit first if the
-record should name a clean tree. No numbered step reads the download yet: mapping its
-subfields to the programs needs U5 (plan T25).
+record should name a clean tree. The assignment below reads the download; mapping its
+subfields to the programs is the user's review of that assignment (U5, plan T25).
+
+### OpenAlex topic assignment (T25, second slice), offline, provisional
+
+Offline, with `HF_HUB_OFFLINE=1`, after the Topics download and steps 11 to 16 (the chunks, the
+embeddings, T19 and the gap run, whose records the app's query view reads). It places every thesis on its
+nearest OpenAlex topics, and it is provisional with the winner until T22 confirms it (step 30):
+if the winner changes, move the records away and run it again.
+
+```sh
+uv run python -m thematic_redundancy.reference.openalex_assign
+```
+
+| Step | Inputs | Outputs | Nature | Time |
+|---|---|---|---|---|
+| `openalex_assign` (T25, D17, U5, R7) | `openalex_assignment`; the Topics download (its `topics.jsonl` against its manifest); the winner's records, embeddings and chunk manifest, as the app's query view reads them; the model and tokenizers from the local cache | `data/processed/<id>/openalex/assignment.parquet`, `revision_temas_openalex.xlsx` (gitignored); `results/reference/openalex/assignment/<id>/subfields_by_program.parquet`, `summary.md`, `manifest.json` (tracked, aggregates only) | One-time per snapshot; refuses an existing assignment. Every tracked text passes the privacy guard first | Not run yet; about 4,516 topics to encode (estimate) |
+
+The workbook holds the Spanish thesis titles of a seeded sample, for the manual check of the
+Spanish-English match (R7): the user marks each row Sí, No or Dudoso. The user or the advisor
+then reviews `subfields_by_program.parquet` (U5): they remove the subfields that do not belong
+to a program and add the ones that are missing.
 
 ### Data preparation (P2), offline
 

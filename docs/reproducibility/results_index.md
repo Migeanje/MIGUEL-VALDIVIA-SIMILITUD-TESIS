@@ -1,8 +1,9 @@
 # Results index
 
-Every file that git tracks under `results/` at `16866f9`, 36 files (M): the command
+Every file that git tracks under `results/` with T25's second slice, 39 files (M): the command
 that wrote it, the commit it ran at, where its provenance is recorded and what it holds. All
-but one are aggregates for snapshot `20261002T224412Z`; the other is the manifest of the
+but one are aggregates for snapshot `20261002T224412Z` (T25's assignment adds public
+OpenAlex subfield names to its counts); the other is the manifest of the
 OpenAlex Topics download (T25), which records a public topic list. None holds a title, an
 abstract, a person's name or an ORCID iD. A second table lists the tracked files that commands in `main` will write but have
 not written yet, and a third the gitignored files under `data/` that the same commands write,
@@ -220,6 +221,26 @@ it records the public Topics list (CC0) that its gitignored data file holds.
 |---|---|
 | `results/reference/openalex/topics/20261106T232105Z/manifest.json` | Written last: the download id, the retrieval time, the URL, the first request's query (`per-page` 200, `page` 1) and the User-Agent; the `openalex` values and the configuration's SHA-256; `meta.count` 4,516, 4,516 records written with 4,516 distinct ids, 23 pages and 23 requests (M); the path, size (38,214,080 B) and SHA-256 of the gitignored `topics.jsonl`; the git commit and changed paths, and the versions of Python, httpx and pydantic. No thesis data |
 
+### OpenAlex assignment (T25)
+
+```sh
+uv run python -m thematic_redundancy.reference.openalex_assign
+```
+
+Offline, with the provisional winner C4 (mpnet, revision `4328cf2`), on download
+`20261106T232105Z`: each of the 744 theses kept its 3 nearest OpenAlex topics, and each
+program lists the subfields of its theses' nearest topics, the proposal for the user's review
+(U5); the review workbook's sample (30 theses, R7) stays gitignored. Run by the user in a
+terminal at `4e7607c` with T25's second slice uncommitted (`git_commit` and the 12 paths of
+`git_dirty` in the manifest), 2026-12-12T02:53:33Z to 02:59:52Z, 379.4 s, of which 318.7 s
+represented the 4,516 topics (M). Provisional until T22 confirms the winner.
+
+| File | Holds |
+|---|---|
+| `results/reference/openalex/assignment/20261002T224412Z/subfields_by_program.parquet` | 161 rows (M): each program, each subfield of its theses' nearest topics with its field and domain, the theses, the program's theses and the share. Public taxonomy names and counts only |
+| `results/reference/openalex/assignment/20261002T224412Z/summary.md` | The same per program, as tables: Sistemas 33 subfields, Industrial 51, Electrónica 17, Mecánica 38, Minas 22 (M) |
+| `results/reference/openalex/assignment/20261002T224412Z/manifest.json` | Written last: the snapshot and download, the winner, model and revision, the settings and the mapping of a topic to a proposal, the configuration's SHA-256, the git commit and changed paths, the counts (744 theses, 4,516 topics, 2,232 assignments, 161 rows, 30 sampled), the SHA-256 of every input and output, the library versions and the seconds. No thesis data |
+
 ## Tracked results not written yet
 
 The README names these tracked records; at `2e8f9df` no run has written them, because each
@@ -261,7 +282,8 @@ git. `<id>` is the snapshot id.
 | `pair_workbooks import-main`, `adjudication`, `import-adjudication` | `data/labels/labeled_set/<id>/labels/labels.parquet`, `labels/fleiss_inputs.parquet`, `adjudication_layout.parquet`, `workbooks/desempate_anotador_<k>.xlsx`, `labels/adjudication_labels.parquet`, `labels/consensus.parquet` | Each annotator's labels, the Fleiss' kappa inputs, the adjudication workbooks, the third labels, and the consensus labels that `run_redundancy` reads |
 | `openalex_topics` | `data/raw/openalex/topics/<download id>/topics.jsonl` | Every topic record of the OpenAlex Topics list (CC0) as the API served it, one per line; public data, kept out of git for its size |
 | `run_redundancy` | `data/processed/<id>/experiments/t22/pair_scores.parquet` | Each labeled pair's labels, fold, scores and predictions under each representation |
-| `download_pdfs`, `extract_text`, `run_gaps`, `draw_pairs`, `run_temporal`, `pair_workbooks`, `run_redundancy`, `run_expert_samples`, `openalex_topics` | A `.lock` file in or beside the output folder (`results/**/.lock` is gitignored; the samples' lock is in their folder under `data/`, and the OpenAlex download's is `data/raw/openalex/topics/.lock`) | Run locks, so that only one run at a time uses a folder |
+| `openalex_assign` | `data/processed/<id>/openalex/assignment.parquet`, `data/processed/<id>/openalex/revision_temas_openalex.xlsx` | Each thesis's nearest OpenAlex topics with their subfield, field and domain, by doc code; and the Spanish workbook of the manual check of the Spanish-English match, with the titles of a seeded sample and an empty verdict column (it may hold the user's verdicts, so a run never replaces it) |
+| `download_pdfs`, `extract_text`, `run_gaps`, `draw_pairs`, `run_temporal`, `pair_workbooks`, `run_redundancy`, `run_expert_samples`, `openalex_topics`, `openalex_assign` | A `.lock` file in or beside the output folder (`results/**/.lock` is gitignored; the samples' lock is in their folder under `data/`, the OpenAlex download's is `data/raw/openalex/topics/.lock`, and the assignment's is in `results/reference/openalex/assignment/<id>/`) | Run locks, so that only one run at a time uses a folder |
 
 At `2e8f9df` the files of `run_temporal`, of the `pilot` step and of `run_expert_samples` (its
 real run of 2026-10-29) exist; those of the later `pair_workbooks` steps and of

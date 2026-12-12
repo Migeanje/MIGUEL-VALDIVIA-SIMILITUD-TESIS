@@ -252,6 +252,48 @@ It is as polite as the harvest: one request at a time, at least
 HTTP 429, HTTP 5xx or a network error, waiting `openalex.backoff_seconds` and then twice as
 long each time, or the server's `Retry-After` up to one minute. It follows no redirect.
 
+## OpenAlex topic assignment
+
+With the Topics download in place, place every thesis on its nearest OpenAlex topics, offline
+(T25, D17, U5, R7). The winner is provisional until T22 confirms it, so this assignment is
+too:
+
+```sh
+uv run python -m thematic_redundancy.reference.openalex_assign
+```
+
+It reads the download of `openalex_topics` (the latest, or `--download-id`) and refuses it
+unless `topics.jsonl` has the SHA-256 and the record count that its tracked manifest records.
+It reads the winner and its document vectors as the app's query view does, and loads the model
+and the tokenizers from the local Hugging Face cache only (set `HF_HUB_OFFLINE=1`). Each topic
+is represented exactly as a typed proposal is: its name as the title, its description as the
+abstract, no objectives; its keywords are not used. Each thesis keeps its `openalex_assignment.top_k`
+nearest topics by cosine, an exact tie going to the lower topic number. It writes:
+
+- `data/processed/<snapshot_id>/openalex/` (gitignored):
+  - `assignment.parquet`: each thesis's nearest topics, with their subfield, field and domain;
+  - `revision_temas_openalex.xlsx`: the workbook for the manual check of the Spanish-English
+    match (R7), in Spanish: `openalex_assignment.review_sample_per_program` theses of each
+    program, drawn with `random.Random("<seed>:<program>")`, with the thesis title, its nearest
+    topic and subfield, the cosine and an empty drop-down `¿Pertinente?` (Sí, No, Dudoso).
+- `results/reference/openalex/assignment/<snapshot_id>/` (tracked), aggregates and public
+  taxonomy names only:
+  - `subfields_by_program.parquet`: for each program, every subfield that holds the nearest
+    topic of at least one of its theses, with the thesis count and share. No threshold prunes
+    it: this is the proposal that the user or the advisor reviews (U5), removing what is
+    excess and adding what is missing;
+  - `summary.md`: the same tables, program by program;
+  - `manifest.json`, written last: the winner and the model's revision, the values used, the
+    SHA-256 of every input and output, the code commit and changed paths, library versions and
+    times.
+
+Every tracked text passes the privacy guard before any file is written: a thesis title,
+abstract, sentence, person name, ORCID iD or doc code refuses the run (exit code 1). An
+assignment is never overwritten: a run is refused when its manifest exists, or when the
+workbook does, since the workbook may hold the verdicts; move the earlier records away to
+assign again. A run holds the lock of the tracked folder; a dirty git tree is recorded in the
+manifest, not refused. Exit codes: 0, 1 after an error, 130 after an interruption.
+
 ## PDF text extraction
 
 Once the PDFs are on disk, extract their text page by page. A full run takes about 3 hours
