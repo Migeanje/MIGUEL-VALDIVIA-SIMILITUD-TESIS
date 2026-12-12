@@ -67,6 +67,5 @@ step").
 | The app's redundancy verdict at τ | T28 | The T22 run |
 | A rerun of the T19-based outputs if stage 2 changes the model: the gap run, the temporal split and the OpenAlex assignment | T22, T24a, T27, T25 | The T22 run |
 | The rest of the OpenAlex reference: the user's review of the subfields proposed for each program and of the sample of assigned theses, the untouched topics ranked, and the official-lines coverage view (the Topics list was downloaded on 2026-11-06, `20261106T232105Z`, and the theses were assigned to its topics on 2026-12-12, provisional with the winner) | T25 | U5, R7's sample, U1 |
-| The Dockerfile and its run guide | T29 | — |
 | The expert validation: Aiken's V with the judges, the session, the questionnaire analysis and the success criteria | T30 to T32 | The expert panel (U6) |
-| The ledger's open measurements: labeling hours, the Docker build; optionally, the stopword script's time | T21, T29, T11 | Those tasks |
+| The ledger's open measurements: labeling hours; optionally, the stopword script's time | T21, T11 | Those tasks |

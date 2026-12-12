@@ -176,5 +176,7 @@ memory or more (estimate), which rules out hosts that give 1 or 2 GB.
 
 ## Docker
 
-There is no Docker image yet: the project runs natively, and the Dockerfile is planned for T29
-(D08, O07).
+The app runs in a container too (T29, O07): `Dockerfile` builds `python:3.13-slim` with uv
+0.12.22 and the locked dependencies, CPU torch included, and mounts `data/`, `results/` and
+the Hugging Face cache read-only, so the models load offline ([how to run](how_to_run.md#the-app-in-docker)).
+The image is 3.62 GB (M, 2026-12-12). The pipeline itself runs natively (D08).

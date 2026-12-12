@@ -307,6 +307,11 @@ across sessions with care.
 | 2026-12-12 | T28 | The app end to end, offline (`streamlit run`, port 8561, driven by a browser): the map, gaps and query pages, one invented proposal | Snapshot `20261002T224412Z` | health ready 12.8 s after launch; the first query's model load not timed (the earlier runs measured 31.9 to 65.3 s) | — | 0 | Memory of the app's process: about 252 MB before the query, a peak working set of 2,522 MB after the model loaded (Windows' `PeakWorkingSet64`) | plan Progress log (appmem) |
 | 2026-12-12 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `appmem`, the parts of unit `decisions1` | 836, 1,115, 1,294 and 678 passed: 3,923 passed (D), plus 3 skipped; 36 smoke tests deselected | 45.20, 46.50, 38.89 and 101.24 s: 231.83 s (D) (lock held 48.3, 48.7, 43.1 and 105.8 s; 48.4, 48.9, 43.3 and 105.9 s for the whole commands), 4 runs | — | 0 | Docs and plan only; no test changed; 3.66 GB of 15.71 GB memory free after it | plan Progress log (appmem) |
 | 2026-12-12 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `appmem` | 20 passed | 0.21 s, 1 run | — | 0 | — | plan Progress log (appmem) |
+| 2026-12-12 | T29 | First `docker build` of the app's image (Docker Hub's `python:3.13-slim`, uv 0.12.22 and 118 packages from PyPI and the PyTorch CPU index; U8) | 6.42 GB (6,417,399,144 B), of which uv's download cache 2.1 GB | 244.6 s, 1 run | — | — | Not counted; the image was then removed and the build cache pruned | plan T29 (t29) |
+| 2026-12-12 | T29 | `docker build` with `UV_NO_CACHE=1`, after the build cache was pruned (the base image still local) | 3.62 GB (3,624,997,510 B); 118 packages prepared in 20.57 s and installed in 9.09 s | 144.5 s, 1 run | — | — | Then 2.5 s to rebuild its last layer with the browser-address fix (3,624,997,584 B) | plan T29 (t29) |
+| 2026-12-12 | T29 | The app in its container (`docker run`, `data/`, `results/` and the Hugging Face cache mounted read-only), driven by a browser: the query page, one invented proposal | Snapshot `20261002T224412Z` | health ready in 3.0 s and 3.1 s (2 starts); memory sampled every 4–6 s for 281.8 s | — | 0 | About 71–76 MiB at start, a sampled peak of 1.474 GiB after the model loaded (`docker stats`, VM limit 7.611 GiB); no error in the log | plan T29 (t29) |
+| 2026-12-12 | T29 | `pytest tests/unit/test_dockerfile.py`, then two mutants (another uv version; the Spanish model installed), each file restored byte-identical | 4 passed; killed, 1 failed each | 5.68 s; 8.19 s and 0.20 s | — | 0 | — | plan T29 (t29) |
+| 2026-12-12 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `t29`, with 2.78 GB of 15.71 GB memory free, the parts of unit `decisions1` plus `tests/unit/test_dockerfile.py` in the first | 840, 1,115, 1,294 and 678 passed: 3,927 passed (D), plus 3 skipped; 36 smoke tests deselected | 51.51, 112.68, 43.52 and 106.77 s: 314.48 s (D) (lock held 53.6, 115.0, 47.7 and 111.9 s; 53.8, 115.1, 47.8 and 112.0 s for the whole commands), 4 runs | — | 0 | 4 new tests | plan Progress log (t29) |
 
 ### Notes on the ledger
 
@@ -417,7 +422,7 @@ leaves out the 40-byte `refs/main` file.
 - [x] T28 app latency: server healthy after 3.1 to 3.6 s; the first query after a start 31.9 to
   65.3 s (the model's cold load), later queries 0.15 to 0.20 s in process and about 1 s in the
   browser (a 1-second polling floor) (2026-10-27, T28a and T28b).
-- [ ] T29 Docker build: build time and image size.
+- [x] T29 Docker build: build time and image size (2026-12-12: 144.5 s, 3.62 GB; the table above).
 - [x] Time the EDA script (T07): 17.4 s and 16.5 s for the whole command, offline, in the
   regeneration after T07a (2026-10-13).
 - [ ] Optional: time the stopword-candidates (T11) script on its next run.

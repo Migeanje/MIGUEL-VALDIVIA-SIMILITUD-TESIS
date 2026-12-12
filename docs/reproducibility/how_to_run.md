@@ -43,7 +43,8 @@ them after its step's name, and the app after a `--`. Run `--help` on any of the
 | 1. `harvest`, 2. `download_pdfs` | The UCSM repository | U8, granted for T04 and T05 |
 | Fetching the 7 expired-embargo PDFs | The UCSM repository | Needs its own U8; not done |
 | `openalex_topics` (T25) | `api.openalex.org`, anonymous: no email, `mailto` parameter, API key or cookie | U8, granted by the user on 2026-11-04 for one download of the full Topics list with no credential; a credential or another download needs a new authorization |
-| Steps 3 to 30, the app, the checks | None; the app serves `localhost` only | — |
+| `docker build` (T29) | Docker Hub (`python:3.13-slim`), PyPI and the PyTorch CPU index, with no account | U8, granted by the user on 2026-12-12 |
+| Steps 3 to 30, the app (natively or in its container), the checks | None; the app serves `localhost` only | — |
 
 ## One-time steps
 
@@ -293,6 +294,39 @@ uv run streamlit run src/thematic_redundancy/app/main.py -- --snapshot-id 202610
 | Command | Inputs | Outputs | Nature | Time |
 |---|---|---|---|---|
 | `streamlit run src/thematic_redundancy/app/main.py` (T28), from the project root, so that it reads `.streamlit/config.toml` | T19's records and map, the gap run's records and members, the fichas, each checked against its manifest; for the query page, the winner's document vectors, the chunk manifest, the winner's model and every configured tokenizer from the cache | None: it writes no file and keeps no query; it serves `http://localhost:8501/` (the map), `/consulta` (the query) and `/vacios` (the gaps) | Read-only and repeatable, any time after step 16; it shows no redundancy verdict until step 30 calibrates τ | Server healthy after 3.1–3.6 s; the first query after a start 31.9–65.3 s (the model's cold load); later queries 0.15–0.20 s in process and about 1 s in the browser |
+
+## The app in Docker
+
+The image holds the app and its locked dependencies only (`Dockerfile`, T29, O07); the
+corpus, the results and the models stay on the host and are mounted read-only. Build it once
+(network: Docker Hub's `python:3.13-slim`, PyPI and the PyTorch CPU index), then run it
+offline:
+
+```sh
+docker build -t thematic-redundancy-app:t29 .
+docker run --rm -p 8501:8501 \
+  -v "<project root>/data:/app/data:ro" \
+  -v "<project root>/results:/app/results:ro" \
+  -v "<home>/.cache/huggingface:/hf:ro" \
+  thematic-redundancy-app:t29
+```
+
+On Windows the paths are written like `C:/Users/<name>/Documents/GitHub/<repo>/data` (in Git Bash,
+prefix the command with `MSYS_NO_PATHCONV=1` so that the paths reach Docker unchanged). Then open
+`http://localhost:8501`. The three mounts are what the app reads: `data/` (the fichas, the
+document vectors and the gap members), `results/` (T19's records and the gap run's) and the
+Hugging Face cache, where the winner's model (mpnet) and the configured tokenizers already are,
+since the container loads them with `HF_HUB_OFFLINE=1` and downloads nothing.
+
+| Item | Value |
+|---|---|
+| Base image | `python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7` (M, the digest the 2026-12-12 build used) |
+| Dependencies | `uv sync --frozen --no-dev` with uv 0.12.22 from PyPI: 118 packages, torch 2.14.1+cpu (M); `es-core-news-md`, spaCy's Spanish model, is left out, since the app never loads it and the lock fetches it from GitHub (a test checks that the app imports no spaCy) |
+| Size | 3.62 GB (3,624,997,584 B, M); the virtual environment is 2.5 GB, torch 769 MB of it |
+| Build | 144.5 s with the base image already on the machine; the first build took 244.6 s (M) |
+| Network at run time | None: the server listens on every interface inside the container, and the browser address is `localhost`, so Streamlit never asks a public service for the machine's IP; it sends no usage statistics |
+| Memory | About 71 MiB at start and 1.47 GiB at the peak sampled during the first query (`docker stats`, M); the Docker Desktop VM had 7.6 GiB |
+| Pipeline commands | Not in the image: the full cleaning (T09) needs spaCy's Spanish model; run the pipeline natively |
 
 ## Checks
 
