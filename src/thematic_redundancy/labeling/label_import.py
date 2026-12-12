@@ -224,14 +224,14 @@ def read_workbooks(
             problems += [f"{name}: {problem}" for problem in error.problems]
         except FileNotFoundError:
             problems.append(f"{name} is missing; save the returned workbook as {path}")
-        except ValueError as error:  # not a readable xlsx workbook
-            problems.append(" ".join(str(error).split()))
+        except ValueError as error:  # not a readable xlsx workbook, named without its folder
+            problems.append(" ".join(str(error).replace(str(path), name).split()))
         else:
             screened, named = screen_notes(read, redact, guard, column=MAIN_LAYOUT.note_column)
             found[annotator] = screened
             problems += [f"{name}: {problem}" for problem in named]
     if problems:
-        raise LabelingWorkbookError(problems)
+        raise LabelingWorkbookError(problems, subject="the returned workbooks")
     return found
 
 

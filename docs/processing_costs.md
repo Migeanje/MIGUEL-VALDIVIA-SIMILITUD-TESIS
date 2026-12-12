@@ -317,6 +317,10 @@ across sessions with care.
 | 2026-12-12 | T31 | GREEN: `pytest` on `tests/unit/evaluation/test_expert_samples.py` and `test_run_expert_samples.py` | 81 passed | 9.81 s (10.8 s for the whole command), 1 run | — | 0 | — | plan T31 (pstr) |
 | 2026-12-12 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `pstr`, with 3.28 GB of 15.71 GB memory free, the parts of unit `t29` | 840, 1,115, 1,295 and 678 passed: 3,928 passed (D), plus 3 skipped; 36 smoke tests deselected | 49.00, 59.01, 38.42 and 94.68 s: 241.11 s (D) (lock held 50.5, 61.1, 41.5 and 98.1 s; 50.6, 61.2, 41.6 and 98.2 s for the whole commands), 4 runs | — | 0 | 1 new test | plan Progress log (pstr) |
 | 2026-12-12 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `pstr` | 20 passed | 0.20 s, 1 run | — | 0 | — | plan Progress log (pstr) |
+| 2026-12-12 | T20c | The import's new checks before the fix (`pytest -k` on `tests/unit/labeling/test_label_import.py`) | 1 failed (RED) | 4.50 s (7.2 s for the whole command), 1 run | — | 0 | — | plan T20c (t20cadv) |
+| 2026-12-12 | T20c | GREEN: `pytest tests/unit/labeling`; then two mutants (the full path kept; the old header) | 246 passed; killed, 1 failed each | 57.68 s (60.6 s for the whole command); 5.16 s and 3.61 s | — | 0 | — | plan T20c (t20cadv) |
+| 2026-12-12 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `t20cadv`, the parts of unit `t29` | 840, 1,115, 1,295 and 678 passed: 3,928 passed (D), plus 3 skipped; 36 smoke tests deselected | 40.16, 34.70, 34.08 and 92.46 s: 201.40 s (D) (lock held 41.4, 36.7, 37.2 and 96.0 s; 41.5, 36.8, 37.4 and 96.2 s for the whole commands), 4 runs | — | 0 | No new test; one extended | plan Progress log (t20cadv) |
+| 2026-12-12 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `t20cadv` | 20 passed | 0.19 s, 1 run | — | 0 | — | plan Progress log (t20cadv) |
 
 ### Notes on the ledger
 

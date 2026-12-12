@@ -107,12 +107,13 @@ _BLOCK_TOP = Border(top=Side(style="medium", color="8EA2BF"))
 
 
 class LabelingWorkbookError(ValueError):
-    """A returned workbook cannot be imported; ``problems`` lists every reason."""
+    """A returned workbook cannot be imported; ``problems`` lists every reason, and ``subject``
+    names what holds them (one workbook, or several read together)."""
 
-    def __init__(self, problems: Sequence[str]) -> None:
+    def __init__(self, problems: Sequence[str], *, subject: str = "the workbook") -> None:
         self.problems = tuple(problems)
         listed = "\n".join(f"- {problem}" for problem in self.problems)
-        super().__init__(f"{len(self.problems)} problem(s) in the workbook:\n{listed}")
+        super().__init__(f"{len(self.problems)} problem(s) in {subject}:\n{listed}")
 
 
 class NameGuardError(ValueError):

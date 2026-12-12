@@ -462,6 +462,9 @@ def test_a_damaged_workbook_is_refused_with_the_others_problems(
     err = capsys.readouterr().err
     assert "etiquetado_anotador_3.xlsx is not a readable xlsx workbook (error: Error -3" in err
     assert "etiquetado_anotador_1.xlsx: row 2 (pair" in err
+    # Several workbooks' problems: the header says so, and a file is named, never its full path.
+    assert "problem(s) in the returned workbooks:" in err
+    assert str(project / WORKBOOKS) not in err
     assert not (project / LABELS).exists()
 
 
