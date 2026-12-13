@@ -321,6 +321,8 @@ across sessions with care.
 | 2026-12-12 | T20c | GREEN: `pytest tests/unit/labeling`; then two mutants (the full path kept; the old header) | 246 passed; killed, 1 failed each | 57.68 s (60.6 s for the whole command); 5.16 s and 3.61 s | — | 0 | — | plan T20c (t20cadv) |
 | 2026-12-12 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `t20cadv`, the parts of unit `t29` | 840, 1,115, 1,295 and 678 passed: 3,928 passed (D), plus 3 skipped; 36 smoke tests deselected | 40.16, 34.70, 34.08 and 92.46 s: 201.40 s (D) (lock held 41.4, 36.7, 37.2 and 96.0 s; 41.5, 36.8, 37.4 and 96.2 s for the whole commands), 4 runs | — | 0 | No new test; one extended | plan Progress log (t20cadv) |
 | 2026-12-12 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `t20cadv` | 20 passed | 0.19 s, 1 run | — | 0 | — | plan Progress log (t20cadv) |
+| 2026-12-13 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `decisions2`, the parts of unit `t29`, with 1.07 GB of 15.71 GB memory free | 840, 1,115, 1,295 and 678 passed: 3,928 passed (D), plus 3 skipped; 36 smoke tests deselected | 59.18, 76.45, 40.00 and 122.87 s: 298.50 s (D) (lock held 62.2, 78.7, 44.4 and 128.5 s; 62.4, 78.9, 44.6 and 128.8 s for the whole commands), 4 runs | — | 0 | Plan text only, no test changed | plan Progress log (decisions2) |
+| 2026-12-13 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `decisions2`, before and after this row | 20 passed, both runs | 0.85 s and 0.23 s, 2 runs | — | 0 | — | plan Progress log (decisions2) |
 
 ### Notes on the ledger
 
