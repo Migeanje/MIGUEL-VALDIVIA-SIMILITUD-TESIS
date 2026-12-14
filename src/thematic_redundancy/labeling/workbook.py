@@ -69,9 +69,14 @@ LEVELS: dict[str, Level] = {
 LEVEL_DEFINITIONS: dict[Level, str] = {
     "redundant": "Mismo problema y mismo enfoque.",
     "related": "Mismo tema, distinto problema o enfoque.",
-    "unrelated": "Distinto tema.",
+    "unrelated": (
+        "Las tesis tratan temas distintos, aunque pertenezcan a la misma carrera o área (por "
+        "ejemplo, dos tesis de minería, una sobre ventilación y otra sobre voladura). Compartir "
+        "solo el sector, la empresa o el tipo de herramienta no las vuelve relacionadas."
+    ),
 }
-"""What each level means, as the guide states it."""
+"""What each level means, as the guide states it (D34 (3); "No relacionado" decided by the
+user on 2026-12-13, T20b note 6)."""
 
 BINARY: dict[Level, int] = {"redundant": 1, "related": 0, "unrelated": 0}
 """T22's binary label of each level: only ``Redundante`` counts as redundant (D31 (b))."""

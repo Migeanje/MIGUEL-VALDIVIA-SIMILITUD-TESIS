@@ -45,7 +45,6 @@ and T32 turns it into a tested command. The sheets live under
 ## Pending
 
 - **U6:** the panel (six to eight teachers), the judges and their consent.
-- **N6:** the judges' rating scale and its anchors; the form leaves it as a blank.
 - **The samples:** `uv run python -m thematic_redundancy.evaluation.run_expert_samples`
   generates them under `data/expert_session/<snapshot_id>/muestras/` from T19's, T27's and T24a's
   records (see the repository README, "Expert samples"). It refuses to run until T27's temporal

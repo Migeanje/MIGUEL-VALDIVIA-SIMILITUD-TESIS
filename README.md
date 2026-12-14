@@ -638,7 +638,7 @@ uv run python -m thematic_redundancy.labeling.pair_workbooks pilot
 # the calibration meeting fills the pilot workbook, saved under its name in its folder
 uv run python -m thematic_redundancy.labeling.pair_workbooks import-pilot --dry-run
 uv run python -m thematic_redundancy.labeling.pair_workbooks import-pilot
-# set labeling.annotators to 3 or 4 in config/default.yaml (U3) and commit it
+# labeling.annotators in config/default.yaml (U3): 3, the user's choice of 2026-12-13
 uv run python -m thematic_redundancy.labeling.pair_workbooks main --dry-run
 uv run python -m thematic_redundancy.labeling.pair_workbooks main
 ```
@@ -656,16 +656,19 @@ its SHA-256), the included fichas and the snapshot's metadata.
   was lost, repeated or added, its `N.º`, `Código` or `Campo` cells changed, a label is blank or
   not one of the scale, or a level of the scale has no pair (D34 (7)). A file that is not a
   readable xlsx workbook, a damaged compressed part included, is reported in one `error:` line.
-- **`main`** waits until `labeling.annotators` is set (3 or 4; `null` until the user confirms it)
-  and the pilot's labels are imported. It spreads the 120 pairs of the labeled set evenly over
-  the pairs of annotators, 3 pairs of 40 for 3 annotators or 6 of 20 for 4, each pool and model
-  as evenly as well, and writes one workbook per annotator, `etiquetado_anotador_<k>.xlsx`, with
-  the pairs that the annotator labels (80 or 60), each labeled by both annotators of its pair.
+- **`main`** waits until `labeling.annotators` is set (3 or 4; 3 since the user's choice of
+  2026-12-13) and the pilot's labels are imported. It spreads the 120 pairs of the labeled set
+  evenly over the pairs of annotators, 3 pairs of 40 for 3 annotators or 6 of 20 for 4, each
+  pool and model as evenly as well, and writes one workbook per annotator,
+  `etiquetado_anotador_<k>.xlsx`, with the pairs that the annotator labels (80 or 60), each
+  labeled by both annotators of its pair.
 
 Every workbook is in Spanish. Its `Guía` sheet names the scale, `Redundante` (mismo problema y
 mismo enfoque), `Relacionado` (mismo tema, distinto problema o enfoque) and `No relacionado`
-(distinto tema), states that only `Redundante` counts as redundant for the evaluation (D31 (b)),
-and gives the rules of blind labeling. Its `Etiquetado` sheet shows each pair as a block of four
+(las tesis tratan temas distintos, aunque pertenezcan a la misma carrera o área, with an example
+and what does not make two theses related; the user's definition of 2026-12-13), states that
+only `Redundante` counts as redundant for the evaluation (D31 (b)), and gives the rules of blind
+labeling. Its `Etiquetado` sheet shows each pair as a block of four
 rows, the title, abstract, objectives and keywords of both fichas side by side, with the pair's
 number and code and a drop-down list for the label (the pilot also has a justification column,
 an annotator's workbook an optional notes column). An annotator's workbook also has an
@@ -858,7 +861,8 @@ What the app does not do:
 
 - It keeps no query and writes no file: a proposal is used for its answer only, is never
   cached, written or logged, and what a user types or selects lives only in their session; the
-  chunk vectors of a proposal are not added to the vector cache.
+  chunk vectors of a proposal are not added to the vector cache. The browser itself may keep
+  the typed text in its own session-restore data, on the user's computer.
 - It shows no author or advisor: of each thesis it loads only the doc code, title, program, year
   and repository link, never the person codes, abstract, objectives or keywords.
 - It sends no usage statistics (`browser.gatherUsageStats = false`), and the server runs headless

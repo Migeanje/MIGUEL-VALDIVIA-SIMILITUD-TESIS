@@ -8,6 +8,7 @@ and git are replaced; the configuration is the real file, read as on the real sn
 import hashlib
 import itertools
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -315,8 +316,11 @@ def test_the_draw_records_the_values_of_t20a_only(
     # The number of annotators is a value of the workbooks (T20b), not of the draw: the draw's
     # manifest and summary keep T20a's values, as committed with the real draw.
     config_path = project_root / "config" / "default.yaml"
-    text = config_path.read_text("utf-8")
-    config_path.write_text(text.replace("annotators: null", "annotators: 4"), encoding="utf-8")
+    text, replaced = re.subn(
+        r"^  annotators: .*$", "  annotators: 4", config_path.read_text("utf-8"), flags=re.MULTILINE
+    )
+    assert replaced == 1
+    config_path.write_text(text, encoding="utf-8")
 
     assert run(project_root, inputs) == 0
 

@@ -293,7 +293,7 @@ def test_the_labeling_block_declares_d34s_values() -> None:
         "pilot_size": 10,
         "pilot_floor": 2,
         "records_dir": Path("data/labels/labeled_set"),
-        "annotators": None,
+        "annotators": 3,
     }
 
 

@@ -144,7 +144,8 @@ Luego recorra la muestra A, las asignaciones de las tesis de 2025 y 2026.
 
 > «Ahora cada uno puede usar el prototipo durante unos minutos. Pueden repetir un caso de la
 > hoja de consultas, escribir una propuesta propia o explorar el mapa. El sistema no guarda lo
-> que se escribe.»
+> que se escribe, aunque el navegador puede conservarlo en los datos de restauración de su
+> sesión, en este computador.»
 
 Cada participante usa la laptop unos dos minutos. Explique los controles solo si se lo piden; no
 sugiera qué buscar.

@@ -10,6 +10,7 @@ import hashlib
 import itertools
 import json
 import random
+import re
 import shutil
 from collections import Counter
 from datetime import UTC, datetime
@@ -139,11 +140,16 @@ def every_text(path: Path) -> str:
     )
 
 
-def set_annotators(root: Path, annotators: int) -> None:
+ANNOTATORS_LINE = re.compile(r"^  annotators: .*$", re.MULTILINE)
+
+
+def set_annotators(root: Path, annotators: int | None) -> None:
+    """Write ``labeling.annotators`` into the project's configuration (``None`` as ``null``)."""
     path = root / "config" / "default.yaml"
     text = path.read_text("utf-8")
-    assert "annotators: null" in text
-    path.write_text(text.replace("annotators: null", f"annotators: {annotators}"), "utf-8")
+    assert len(ANNOTATORS_LINE.findall(text)) == 1
+    value = "null" if annotators is None else str(annotators)
+    path.write_text(ANNOTATORS_LINE.sub(f"  annotators: {value}", text), "utf-8")
 
 
 LEVELS_CYCLE = ("Redundante", "Relacionado", "No relacionado")
@@ -298,7 +304,11 @@ def test_the_pilot_guide_names_the_scale_its_binary_label_and_the_blind_rules(
     assert guide.cell(1, 1).value == "Etiquetado de pares de tesis: piloto"
     assert lines["Redundante"] == "Mismo problema y mismo enfoque."
     assert lines["Relacionado"] == "Mismo tema, distinto problema o enfoque."
-    assert lines["No relacionado"] == "Distinto tema."
+    assert lines["No relacionado"] == (
+        "Las tesis tratan temas distintos, aunque pertenezcan a la misma carrera o área (por "
+        "ejemplo, dos tesis de minería, una sobre ventilación y otra sobre voladura). Compartir "
+        "solo el sector, la empresa o el tipo de herramienta no las vuelve relacionadas."
+    )
     assert "solo «Redundante» cuenta como par redundante" in lines["Etiqueta binaria"]
     assert "10 pares del piloto" in lines["Propósito"]
     assert "No busque las tesis" in lines["Solo este libro"]
@@ -389,7 +399,7 @@ def test_the_pilot_manifest_holds_counts_and_digests_and_no_code_id_or_thesis(
     )
     assert manifest.settings == {
         "seed": SEED,
-        "annotators": None,
+        "annotators": 3,  # the configuration's value, the user's choice (U3)
         "records_dir": "data/labels/labeled_set",
     }
     assert manifest.counts["pairs"] == 10 and manifest.counts["drawn_pairs"] == 130
@@ -778,8 +788,7 @@ def test_the_main_workbooks_wait_for_the_annotators_and_the_pilots_labels(
     if imported:
         fill_pilot(project.root)
         assert run(project.root, "import-pilot") == 0
-    if annotators is not None:
-        set_annotators(project.root, annotators)
+    set_annotators(project.root, annotators)
     before = digests(project.root)
     capsys.readouterr()
 

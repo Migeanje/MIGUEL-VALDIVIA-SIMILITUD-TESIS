@@ -12,7 +12,8 @@ order of the commands. It describes the repository at commit `2e8f9df`, for snap
 3. Follow the [how-to-run guide](how_to_run.md), from the step your data allows: from the
    harvest with network access and authorization (U8), or from step 3 with a copy of the frozen
    snapshot and the pseudonym key. Steps 21, 23, 25 and 28 need people: the calibration
-   meeting, the user's choice of 3 or 4 annotators (U3), the annotators and the adjudicators.
+   meeting, the user's choice of 3 or 4 annotators (U3; 3, decided on 2026-12-13), the
+   annotators and the adjudicators.
 4. Compare your outputs with the recorded ones through the [results index](results_index.md):
    each run's manifest records the SHA-256 of its inputs and outputs.
 

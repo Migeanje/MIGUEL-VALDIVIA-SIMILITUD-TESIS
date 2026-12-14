@@ -1,8 +1,8 @@
 # Formulario de jueces: validez de contenido (V de Aiken)
 
-> **Estado: borrador.** La escala de valoración de los jueces **no está decidida** (nota N6,
-> abierta): el formulario la trata como un parámetro que se fija con los jueces antes de
-> entregarlo. Complete cada campo `[completar: …]` y retire esta nota antes de usarlo.
+> **Estado: borrador.** La escala de valoración de los jueces es de 1 a 5, con las mismas
+> anclas que la escala del cuestionario (nota N6, decidida el 2026-12-12; anclas del
+> 2026-12-13). Retire esta nota antes de usarlo.
 
 Antes de aplicar el cuestionario al panel, un grupo de jueces verifica "que los ítems sean
 claros, pertinentes y suficientes para cada dimensión"; los ítems que no alcanzan el valor de
@@ -35,14 +35,16 @@ cuestionario, sino valorar cada afirmación como instrumento de medición:
 
 ### Escala de valoración
 
-Anote en cada casilla un número entero de **[completar: valor mínimo]** a
-**[completar: valor máximo]**, donde:
+Anote en cada casilla un número entero de **1** a **5**, según su acuerdo con que la afirmación
+cumple el criterio (es clara; es pertinente; los ítems de la dimensión bastan), donde:
 
 | Valor | Significado |
 |---|---|
-| [completar: valor mínimo] | [completar] |
-| [completar: valores intermedios, uno por fila] | [completar] |
-| [completar: valor máximo] | [completar] |
+| 1 | Totalmente en desacuerdo |
+| 2 | En desacuerdo |
+| 3 | Ni de acuerdo ni en desacuerdo |
+| 4 | De acuerdo |
+| 5 | Totalmente de acuerdo |
 
 Si no puede valorar un criterio, deje la casilla en blanco. En "Observaciones" puede proponer
 otra redacción o explicar su valoración.
@@ -134,9 +136,10 @@ solo en la carpeta `data/` del proyecto, excluida de git (ver [protocolo_datos.m
   definiciones en la tabla "Qué se le pide" son una propuesta de este borrador.
 - Las definiciones de las dimensiones y los 16 ítems son los del plan de tesis (§3.8.2 y
   Anexo A), sin cambios.
-- La escala se fija con los jueces antes de entregar el formulario y es la misma para los tres
-  criterios (nota N6). El número de jueces depende de U6; la tabla del valor mínimo de V del
-  [protocolo](protocolo_datos.md) muestra lo que exige cada combinación.
+- La escala es de 1 a 5, la misma para los tres criterios, con las anclas de la escala del
+  cuestionario (nota N6, decidida el 2026-12-12; anclas del 2026-12-13). El número de jueces
+  depende de U6; la tabla del valor mínimo de V del [protocolo](protocolo_datos.md) muestra lo
+  que exige cada combinación.
 - Cada juez firma antes el [consentimiento informado](consentimiento_informado.md), con el rol
   "Juez de validez de contenido".
 - Se propone que los jueces no integren después el panel, para que cada experto conozca el
@@ -155,7 +158,7 @@ solo en la carpeta `data/` del proyecto, excluida de git (ver [protocolo_datos.m
 |---|---|
 | Formato | CSV en UTF-8, separado por comas, con una fila de encabezado. |
 | Filas | Una por juez en cada archivo de valoraciones. `codigo` es el código del juez (`J01`, `J02`, …) y no se repite. |
-| Celda | El número entero anotado por el juez, dentro de la escala fijada (nota N6). |
+| Celda | El número entero anotado por el juez, de 1 a 5 (nota N6). |
 | Valoración faltante | Celda vacía. Se excluye del cálculo de ese ítem, de modo que `n` cuenta las valoraciones dadas (nota N8). |
 | Observaciones | Una fila por observación. `elemento` es `I01` a `I16`, `D1` a `D4` (suficiencia), `P17`, `P18` o `GENERAL`. |
 
@@ -168,7 +171,7 @@ vez por criterio:
 |---|---|---|
 | `ratings` | `{"I01": [...], ..., "I16": [...]}`: la columna de cada ítem leída de arriba abajo, con `None` en cada celda vacía | `{"D1": [...], ..., "D4": [...]}` |
 | `dimensions` | `{"D1": ("I01", …, "I04"), "D2": ("I05", …, "I08"), "D3": ("I09", …, "I12"), "D4": ("I13", …, "I16")}` | `{"D1": ("D1",), "D2": ("D2",), "D3": ("D3",), "D4": ("D4",)}` |
-| `low`, `high` | Los extremos de la escala fijada (nota N6) | Los mismos |
+| `low`, `high` | `1`, `5` (nota N6) | Los mismos |
 | `confidence`, `criterion`, `cutoff` | `0.95`, `"ci_lower"`, `0.50` (D31 (d)) | Los mismos |
 
 La suficiencia se trata como un "ítem" por dimensión, como propone la nota N6. Un ítem cumple el

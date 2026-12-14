@@ -87,10 +87,9 @@ respuestas siguen siendo confidenciales.
 - **Riesgos:** mínimos. La participación le toma el tiempo indicado. Puede reconocer entre los
   resultados un trabajo que conoce; si ocurre, le pedimos no comentar de quién es. La sesión no
   evalúa su desempeño ni el de sus asesorados.
-- **Beneficios:** no recibe un beneficio directo ni un pago. [completar: confirmar que no hay
-  compensación] Su opinión contribuye a una herramienta de apoyo para la elaboración y la
-  evaluación de propuestas de titulación. Puede pedir un resumen de los resultados agregados en
-  la sección 9.
+- **Beneficios:** no recibe un beneficio directo, un pago ni otra compensación. Su opinión
+  contribuye a una herramienta de apoyo para la elaboración y la evaluación de propuestas de
+  titulación. Puede pedir un resumen de los resultados agregados en la sección 9.
 
 ## 9. Autorizaciones opcionales
 

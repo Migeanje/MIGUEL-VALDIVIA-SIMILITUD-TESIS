@@ -119,7 +119,12 @@ def test_the_scale_names_d34s_three_levels_their_meaning_and_the_binary_label() 
     assert LEVEL_DEFINITIONS == {
         "redundant": "Mismo problema y mismo enfoque.",
         "related": "Mismo tema, distinto problema o enfoque.",
-        "unrelated": "Distinto tema.",
+        "unrelated": (
+            "Las tesis tratan temas distintos, aunque pertenezcan a la misma carrera o área "
+            "(por ejemplo, dos tesis de minería, una sobre ventilación y otra sobre voladura). "
+            "Compartir solo el sector, la empresa o el tipo de herramienta no las vuelve "
+            "relacionadas."
+        ),
     }
     assert BINARY == {"redundant": 1, "related": 0, "unrelated": 0}
 

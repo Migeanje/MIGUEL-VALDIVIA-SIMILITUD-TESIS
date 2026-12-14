@@ -96,8 +96,8 @@ Funciones ya construidas y probadas con datos sintéticos: `likert_analysis` (T3
 |---|---|---|---|
 | Cuestionario | `low`, `high` | `1`, `5` | Anexo A |
 | Cuestionario | `reverse_coded` | `()` | Nota N11: todos los ítems son afirmativos |
-| Cuestionario | `quartile_method` | `"linear"` | Nota N13, propuesta por confirmar |
-| Jueces | `low`, `high` | Los extremos de la escala acordada | Nota N6, **abierta** |
+| Cuestionario | `quartile_method` | `"linear"` | Nota N13, confirmada el 2026-12-13 |
+| Jueces | `low`, `high` | `1`, `5` | Nota N6, decidida el 2026-12-12 |
 | Jueces | `confidence`, `criterion`, `cutoff` | `0.95`, `"ci_lower"`, `0.50` | D31 (d) |
 | Criterio de éxito (c) | `respondent_scores.median` de cada dimensión ≥ 4 | — | D31 (c) |
 
@@ -120,7 +120,7 @@ DIMENSIONS = {
     "D4": ("I13", "I14", "I15", "I16"),
 }
 SUFFICIENCY = {dimension: (dimension,) for dimension in DIMENSIONS}
-JUDGES_LOW, JUDGES_HIGH = None, None  # N6: set the judges' scale before running
+JUDGES_LOW, JUDGES_HIGH = 1, 5  # N6: the judges' 1-5 scale (decided 2026-12-12)
 
 
 def read_sheet(path: Path) -> dict[str, list[int | None]]:
@@ -220,8 +220,8 @@ Con `criterion="ci_lower"`, `cutoff=0.50` y `confidence=0.95` (D31 (d)), un íte
 
 Por ejemplo, con 3 jueces y la escala de 1 a 4, un ítem se acepta solo si dos jueces dan 4 y uno
 da 3, o si los tres dan 4. El mínimo no siempre baja al sumar un juez (7 frente a 6 en la escala de
-1 a 5), porque S es entero. La tabla sirve para elegir el número de jueces (U6) y la escala (N6);
-no los decide.
+1 a 5), porque S es entero. La tabla sirve para elegir el número de jueces (U6); la escala quedó
+en 1 a 5 (N6), así que rige la columna de la escala de 1 a 5.
 
 ## Qué se publica
 

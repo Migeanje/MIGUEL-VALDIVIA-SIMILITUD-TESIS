@@ -10,6 +10,7 @@ import hashlib
 import itertools
 import json
 import random
+import re
 import shutil
 import zipfile
 from collections import Counter
@@ -181,8 +182,14 @@ def build(base: Path, annotators: int) -> Path:
     pilot.save(root / WORKBOOKS / "etiquetado_piloto.xlsx")
     assert run(root, "import-pilot") == 0
     config = root / "config" / "default.yaml"
-    text = config.read_bytes().decode("utf-8")
-    config.write_bytes(text.replace("annotators: null", f"annotators: {annotators}").encode())
+    text, replaced = re.subn(
+        r"^  annotators: .*$",
+        f"  annotators: {annotators}",
+        config.read_bytes().decode("utf-8"),
+        flags=re.MULTILINE,
+    )
+    assert replaced == 1
+    config.write_bytes(text.encode())
     assert run(root, "main") == 0
     return root
 
