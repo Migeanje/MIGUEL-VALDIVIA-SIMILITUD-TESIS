@@ -197,12 +197,16 @@ uv run python -m thematic_redundancy.labeling.pair_workbooks pilot --snapshot-id
 ```
 
 Offline, once, after a dry run at the same commit; a second run refused. Ran at `7a9fe30`
-(`git_commit` in the manifest), 2026-10-28T21:02:10Z; committed in `58198e5`. Only the `pilot`
-step has run: the pilot workbook waits for the calibration meeting.
+(`git_commit` in the manifest), 2026-10-28T21:02:10Z; committed in `58198e5`. Generated again at
+`7399dc0`, 2026-12-14T01:12:08Z, with the guide's new definition of "No relacionado" (the user's
+choice of 2026-12-13): the earlier layout, workbook and manifest were moved to the gitignored
+`data/labels/labeled_set/_superseded/20261002T224412Z_pilot_20261028/`; the blind codes and the
+layout are the same (equal SHA-256), and only the guide's "No relacionado" line differs. Only the
+`pilot` step has run: the pilot workbook waits for the calibration meeting.
 
 | File | Holds |
 |---|---|
-| `results/labeled_set/20261002T224412Z/workbooks/pilot_manifest.json` | Written last: the step, snapshot, git commit, seed 20261021 with `annotators` null and the records directory, counts (130 drawn pairs; 10 pilot pairs over 20 theses, 5 shown with their sides swapped, 0 cells redacted; the name guard's 3,312 strings over 144 distinct texts), the SHA-256 of its 5 inputs and of its 3 gitignored records, library versions and times; no CPU record. No pair id, blind code or doc code |
+| `results/labeled_set/20261002T224412Z/workbooks/pilot_manifest.json` | Written last: the step, snapshot, git commit, seed 20261021 with `annotators` 3 and the records directory, counts (130 drawn pairs; 10 pilot pairs over 20 theses, 5 shown with their sides swapped, 0 cells redacted; the name guard's 3,312 strings over 144 distinct texts), the SHA-256 of its 5 inputs and of its 3 gitignored records, library versions and times; no CPU record. No pair id, blind code or doc code |
 
 ### OpenAlex Topics reference (T25)
 

@@ -23,7 +23,7 @@ user (plan "Next step").
 
 Each run manifest records the SHA-256 of the file it read, so a rerun can be matched with the
 configuration of its commit. Since the gap run, the file changed eight times (M: each value
-equals `git show <commit>:config/default.yaml`, but the last row, which waits for its commit):
+equals `git show <commit>:config/default.yaml`):
 
 | Commit | SHA-256 | What the commit added | Recorded by |
 |---|---|---|---|
@@ -31,11 +31,11 @@ equals `git show <commit>:config/default.yaml`, but the last row, which waits fo
 | `2eb3249` | `0dc4db287a812073d4ac38d8b60cfba4eb61e609e43b43373622ad2cc20810b6` | The `labeling` block | The labeled-set draw's manifest |
 | `a9b8969` | `12155d3fd030c638f4c18f60faf1209081677674c2c88a6be6a0380150ba1128` | Four `redundancy` keys: T22's calibration values | No run |
 | `ec2abf6` | `3ec8f5984f872a183be157179d6a3d5b63c9c172b29fddb3dd0aa972dcf7ab1f` | The `proposal` and `temporal` blocks | The temporal split's manifest (run at `b161016`) |
-| `af46c30` | `27dec213f1b1703d88b9f78493298e946f22ff6c1e49e676049f09a96a950c1a` | The key `labeling.annotators` | The pilot workbook's manifest (run at `7a9fe30`) |
+| `af46c30` | `27dec213f1b1703d88b9f78493298e946f22ff6c1e49e676049f09a96a950c1a` | The key `labeling.annotators` | The first pilot workbook's manifest (run at `7a9fe30`; moved to `data/labels/labeled_set/_superseded/20261002T224412Z_pilot_20261028/` on 2026-12-13) |
 | `2d41c2c` | `cba05e394ecfa41475218aa682053dc3118fd2a74622feade47ba444a1f291e1` | The `expert_samples` block | The expert samples' gitignored manifest (run at `2e8f9df`, which holds this file; D: the command records `default.yaml` among its inputs) |
 | `16866f9` | `2bc2c20014df96ac4d287e9f6f0c3cc3de1daeb0c1b826c68c0db49b9e828f5f` | The `openalex` block | The OpenAlex Topics download's manifest, `config_sha256` (download `20261106T232105Z`) |
 | `992ce83` | `898ebac8b3eda4ab3d1b6e4d7b081f2c27bb80037e09d78cb7a3f9d4a5d9e164` | The `openalex_assignment` block | The OpenAlex assignment's manifest, `config_sha256` (snapshot `20261002T224412Z`, run on 2026-12-12) |
-| The user's choice of 3 annotators | `a17fc596a2c2020e842e06d2cade853336bb0f4758e10fc0a04e53a1d4183414` | `labeling.annotators` 3 (U3) | The pilot workbook's manifest, once the pilot is generated again with the new guide |
+| `7399dc0` | `a17fc596a2c2020e842e06d2cade853336bb0f4758e10fc0a04e53a1d4183414` | `labeling.annotators` 3 (U3) | The pilot workbook's manifest (generated again at `7399dc0`) |
 
 ## Blocks of `config/default.yaml`
 
