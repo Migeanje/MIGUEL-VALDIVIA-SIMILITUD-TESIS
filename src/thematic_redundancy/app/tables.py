@@ -41,8 +41,9 @@ ANTECEDENT_TABLE_COLUMNS = (
 )
 NEIGHBOR_TABLE_COLUMNS = ("Tema", "Similitud con la propuesta", "Tesis", "Términos principales")
 NEARBY_GAP_TABLE_COLUMNS = (
-    "N.º del vacío",
+    "Grupo",
     "Similitud con la propuesta",
+    "N.º del vacío",
     "Regla",
     "Temas",
     "Descripción",
@@ -176,17 +177,19 @@ def neighbor_table(answer: QueryAnswer) -> pd.DataFrame:
 
 
 def nearby_gap_table(answer: QueryAnswer, index: QueryIndex, records: GapRecords) -> pd.DataFrame:
-    """Return the nearby stable gaps (T26), nearest first, by their number on the gaps page."""
+    """Return the gaps of the nearest anchors (T26 note 9), nearest anchor first, each with its
+    group and its number on the gaps page."""
     rows = [
         (
-            gap.number,
+            group.rank,
             round(nearby.similarity, DECIMALS),
+            gap.number,
             texts.RULE_LABELS.get(gap.row.rule, gap.row.rule),
             texts.gap_topics_text(gap),
             texts.gap_description(
                 gap, program_names=records.program_names, windows=records.windows
             ),
         )
-        for nearby, gap in nearby_stable_gaps(answer, index, records)
+        for group, nearby, gap in nearby_stable_gaps(answer, index, records)
     ]
     return pd.DataFrame(rows, columns=list(NEARBY_GAP_TABLE_COLUMNS))

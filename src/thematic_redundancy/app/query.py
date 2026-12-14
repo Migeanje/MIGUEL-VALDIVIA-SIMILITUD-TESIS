@@ -22,16 +22,23 @@ confirmed on 2026-10-20), and the stable gaps of :mod:`.gap_supports`.
 
 **The answer.** T23's assignment with O06's flag and the topic's saturation quartile, through
 T26's :func:`~thematic_redundancy.recommendation.alternatives.alternative_lines`, which also gives
-the neighbor topics and the nearby stable gaps; T22's top-k by cosine; and T26's antecedents by
-MMR. The similarity ranking carries no redundancy verdict: the threshold τ waits for T22's
-labeled set.
+the neighbor topics and every stable gap ranked by its distance; T22's top-k by cosine; and T26's
+antecedents by MMR. The similarity ranking carries no redundancy verdict: the threshold τ waits
+for T22's labeled set.
+
+**Nearby gaps by anchor (T26 note 9, option B).** Several stable gaps can share an anchor, as
+rule (c) gives one gap per pair of programs, so the view groups the ranked gaps by their anchor
+(:func:`group_nearby_gaps`): a gap's topic, or a rule (b) pair's two topics when their midpoint is
+the anchor. It shows the :data:`NEARBY_GAP_GROUPS` nearest anchors, each with all its gaps. The
+grouping is the app's own: T26's ``recommender.nearby_gaps``, which the expert session's sample B
+also reads, is not used here and stays as configured.
 
 Nothing here writes a file, logs a proposal or keeps it: a proposal lives only in the call.
 """
 
 import hashlib
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -113,6 +120,9 @@ PAIR_ANCHOR: PairAnchor = "midpoint"
 MAX_GAP_DISTANCE: float | None = None
 ANTECEDENT_POOL: int | None = None
 """T26's recommended values (its implementation notes 1, 5, 6 and 7)."""
+NEARBY_GAP_GROUPS = 3
+"""How many anchors of nearby gaps the view shows, each with all its stable gaps (T26 note 9,
+option B, decided by the user on 2026-12-12; the count chosen by the user on 2026-12-14)."""
 PROPOSAL_UUID = UUID(int=0)
 """The placeholder identity of a proposal's ficha, which no repository item has."""
 
@@ -190,13 +200,15 @@ def proposal_ficha(proposal: Proposal) -> Ficha:
 
 @dataclass(frozen=True)
 class QuerySettings:
-    """The values the answer uses: the configured recommender's and the duplicates' (O09)."""
+    """The values the answer uses: the configured recommender's, the view's own and the
+    duplicates' (O09)."""
 
     similar: int
     top_k: int
     mmr_lambda: float
     neighbor_topics: int
-    nearby_gaps: int
+    gap_groups: int
+    """How many anchors of nearby gaps the answer keeps (:data:`NEARBY_GAP_GROUPS`)."""
     known_duplicates: frozenset[str]
     """The doc codes of the theses known to be deposited twice (``redundancy.known_duplicates``)."""
 
@@ -311,7 +323,7 @@ def load_query_index(
             top_k=recommender.top_k,
             mmr_lambda=recommender.mmr_lambda,
             neighbor_topics=recommender.neighbor_topics,
-            nearby_gaps=recommender.nearby_gaps,
+            gap_groups=NEARBY_GAP_GROUPS,
             known_duplicates=frozenset(
                 code for pair in config.redundancy.known_duplicates for code in pair
             ),
@@ -403,11 +415,47 @@ def represent(proposal: Proposal, encoder: ProposalEncoder) -> np.ndarray:
 
 
 @dataclass(frozen=True)
+class NearbyGapGroup:
+    """The stable gaps that share one anchor, as one alternative line of the query view."""
+
+    rank: int
+    """1 for the nearest anchor."""
+    anchor: tuple[int, ...]
+    """The anchor topic, or a rule (b) pair's two topics when their midpoint is the anchor."""
+    similarity: float
+    """The cosine between the proposal and the anchor, which every gap of the group shares."""
+    gaps: tuple[NearbyGap, ...]
+    """Every ranked gap of this anchor, in the ranking's order."""
+
+
+def group_nearby_gaps(gaps: Sequence[NearbyGap], groups: int) -> tuple[NearbyGapGroup, ...]:
+    """Return the ``groups`` nearest anchors of the ranked ``gaps``, each with all its gaps.
+
+    The anchors follow the gaps' ranking, so an anchor's place is that of its nearest gap.
+
+    Raises:
+        ValueError: if ``groups`` is not an integer of at least 0.
+    """
+    if isinstance(groups, bool) or not isinstance(groups, int) or groups < 0:
+        raise ValueError(f"groups must be an integer of at least 0, not {groups!r}")
+    by_anchor: dict[tuple[int, ...], list[NearbyGap]] = {}
+    for gap in gaps:
+        anchor = gap.topics if gap.anchor_topic is None else (gap.anchor_topic,)
+        by_anchor.setdefault(anchor, []).append(gap)
+    return tuple(
+        NearbyGapGroup(rank=rank, anchor=anchor, similarity=found[0].similarity, gaps=tuple(found))
+        for rank, (anchor, found) in enumerate(list(by_anchor.items())[:groups], start=1)
+    )
+
+
+@dataclass(frozen=True)
 class QueryAnswer:
     """What the saved artifacts say about one proposal."""
 
     lines: AlternativeLines
-    """T26: the assigned topic (T23), its neighbor topics and the nearby stable gaps."""
+    """T26: the assigned topic (T23), its neighbor topics and every stable gap, nearest first."""
+    gap_groups: tuple[NearbyGapGroup, ...]
+    """The nearest anchors of :attr:`lines`'s gaps, each with all its gaps (T26 note 9)."""
     atypical: AtypicalCheck
     saturation: TopicSaturation
     similar: tuple[Neighbor, ...]
@@ -416,20 +464,22 @@ class QueryAnswer:
 
 def answer_query(vector: np.ndarray, index: QueryIndex) -> QueryAnswer:
     """Return the proposal's topic with O06's flag and its saturation, its most similar theses,
-    its antecedents and its alternative lines (see the module)."""
+    its antecedents and its alternative lines, the nearby gaps grouped by anchor (see the
+    module)."""
     settings = index.settings
     lines = alternative_lines(
         vector,
         index.topic_map,
         index.supports,
         neighbor_topics=settings.neighbor_topics,
-        nearby_gaps=settings.nearby_gaps,
+        nearby_gaps=len(index.supports),
         neighbor_reference=NEIGHBOR_REFERENCE,
         pair_anchor=PAIR_ANCHOR,
         max_distance=MAX_GAP_DISTANCE,
     )
     return QueryAnswer(
         lines=lines,
+        gap_groups=group_nearby_gaps(lines.gaps, settings.gap_groups),
         atypical=check_atypical(lines.assignment, index.threshold),
         saturation=index.saturation.of_topic(lines.assignment.topic),
         similar=cosine_top_k(index.vectors, vector, k=settings.similar, exclude=None),
@@ -446,11 +496,14 @@ def answer_query(vector: np.ndarray, index: QueryIndex) -> QueryAnswer:
 
 def nearby_stable_gaps(
     answer: QueryAnswer, index: QueryIndex, records: GapRecords
-) -> tuple[tuple[NearbyGap, StableGap], ...]:
-    """Return each nearby gap of the answer with the gaps page's stable gap it is."""
+) -> tuple[tuple[NearbyGapGroup, NearbyGap, StableGap], ...]:
+    """Return each gap of the answer's anchor groups, group by group, with its group and the
+    gaps page's stable gap it is."""
     position = {id(support): number for number, support in enumerate(index.supports)}
     return tuple(
-        (nearby, records.gaps[position[id(nearby.support)]]) for nearby in answer.lines.gaps
+        (group, nearby, records.gaps[position[id(nearby.support)]])
+        for group in answer.gap_groups
+        for nearby in group.gaps
     )
 
 

@@ -113,7 +113,9 @@ def test_a_proposal_gets_its_topic_similar_theses_antecedents_and_lines(
     assert similar["Similitud"].is_monotonic_decreasing
     assert len(frame(app, ANTECEDENT_TABLE_COLUMNS)) == 5
     assert len(frame(app, NEIGHBOR_TABLE_COLUMNS)) == 2
-    assert len(frame(app, NEARBY_GAP_TABLE_COLUMNS)) == 3
+    gaps = frame(app, NEARBY_GAP_TABLE_COLUMNS)
+    assert list(gaps["Grupo"]) == [1, 1, 2, 3]
+    assert texts.NEARBY_GAPS_CAPTION.format(count=3) in shown
 
 
 def test_no_redundancy_verdict_is_shown_anywhere(
@@ -219,4 +221,8 @@ def test_each_ranking_shows_its_similarity_next_to_its_rank() -> None:
         "Parecido con los anteriores",
     )
     assert NEIGHBOR_TABLE_COLUMNS[:2] == ("Tema", "Similitud con la propuesta")
-    assert NEARBY_GAP_TABLE_COLUMNS[:2] == ("N.º del vacío", "Similitud con la propuesta")
+    assert NEARBY_GAP_TABLE_COLUMNS[:3] == (
+        "Grupo",
+        "Similitud con la propuesta",
+        "N.º del vacío",
+    )

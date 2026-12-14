@@ -330,6 +330,11 @@ across sessions with care.
 | 2026-12-13 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `decisions3` | 20 passed | 1.78 s, 1 run | — | 0 | — | plan Progress log (decisions3) |
 | 2026-12-13 | T20b | Pilot workbook generated again (`pair_workbooks pilot`), offline, at commit `7399dc0`, 1 run, after 1 dry run, with the earlier records moved aside | The draw's 10 pilot pairs over 20 theses; the 130 blind codes kept | 0.865 s in the step, 6.0 s for the whole command (dry run 7.2 s) | — | 0 | Workbook 26,351 B (gitignored); manifest 1,691 B (tracked); guard 144 texts, 0 hits; layout and blind codes unchanged | plan T20 (T20b, pilot2) |
 | 2026-12-13 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `pilot2` | 20 passed | 0.26 s, 1 run | — | 0 | — | plan Progress log (pilot2) |
+| 2026-12-14 | T26, T28b | RED: `pytest tests/unit/app/test_app_query.py tests/unit/app/test_app_query_page.py`, the nearby gaps grouped by anchor in the tests only | 7 failed, 31 passed (RED) | 16.53 s (lock held 31.4 s), 1 run | — | 0 | — | plan Progress log (gapgroups) |
+| 2026-12-14 | T26, T28b | GREEN: the same two files, after `group_nearby_gaps` and the grouped table | 1 failed, 37 passed: a new test assumed the order of topics 1 and 2, which the code does not fix; the test was corrected | 12.28 s, 1 run | — | 0 | — | plan Progress log (gapgroups) |
+| 2026-12-14 | T28b | `pytest tests/unit/app`, with unit `gapgroups` | 116 passed | 66.43 s (lock held 73.1 s), 1 run | — | 0 | — | plan Progress log (gapgroups) |
+| 2026-12-14 | all | `pytest tests/unit/test_reproducibility_docs.py`, with unit `gapgroups` | 20 passed | 0.24 s, 1 run | — | 0 | — | plan Progress log (gapgroups) |
+| 2026-12-14 | all | Test suite (`pytest -q`) in four parts, in the main tree with unit `gapgroups`, with 1.17 GB of 15.71 GB memory free at the start | 840, 1,115, 1,295 and 681 passed: 3,931 passed (D), plus 3 skipped; 36 smoke tests deselected | 142.65, 140.50, 40.28 and 305.98 s: 629.41 s (D) (lock held 145.9, 144.1, 45.0 and 321.6 s), 4 runs; a first run of the fourth part lost its output (4 min 59.3 s for the whole command) and was run again | — | 0 | Three new tests; three changed for the grouped answer | plan Progress log (gapgroups) |
 
 ### Notes on the ledger
 

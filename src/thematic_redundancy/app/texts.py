@@ -303,8 +303,9 @@ NEIGHBORS_HEADER = "Temas vecinos"
 NEIGHBORS_CAPTION = "Los {count} temas más cercanos a la propuesta, sin contar el tema asignado."
 NEARBY_GAPS_HEADER = "Vacíos estables cercanos"
 NEARBY_GAPS_CAPTION = (
-    "Los {count} vacíos de la página «Vacíos de investigación» más cercanos a la propuesta, "
-    "medidos desde el centro de su tema o, para un par de temas, desde el punto medio entre ambos."
+    "Los vacíos de la página «Vacíos de investigación» de los {count} temas más cercanos a la "
+    "propuesta, agrupados por tema: cada grupo reúne los vacíos medidos desde el mismo punto, el "
+    "centro de su tema o, para un par de temas, el punto medio entre ambos."
 )
 NO_NEIGHBORS = "El mapa no tiene otros temas."
 NO_NEARBY_GAPS = "No hay vacíos estables en el mapa."

@@ -5,8 +5,8 @@ represented as the corpus is (:mod:`thematic_redundancy.app.query`), and the pag
 assigned topic with O06's flag and the topic's saturation (T23), its most similar theses with
 their cosine and no redundancy verdict, which waits for the calibration of τ (T22), its
 antecedents by MMR, and its alternative lines: the neighbor topics and the nearby stable gaps
-(T26). The proposal lives only in this run of the page: it is not cached, written or logged.
-Streamlit runs this script as a page of ``main.py``.
+grouped by their anchor topic (T26). The proposal lives only in this run of the page: it is not
+cached, written or logged. Streamlit runs this script as a page of ``main.py``.
 """
 
 import streamlit as st
@@ -95,8 +95,8 @@ def render() -> None:
     else:
         st.caption(texts.NO_NEIGHBORS)
     st.markdown(f"**{texts.NEARBY_GAPS_HEADER}**")
-    if answer.lines.gaps:
-        st.caption(texts.NEARBY_GAPS_CAPTION.format(count=len(answer.lines.gaps)))
+    if answer.gap_groups:
+        st.caption(texts.NEARBY_GAPS_CAPTION.format(count=len(answer.gap_groups)))
         st.dataframe(
             tables.nearby_gap_table(answer, index, records),
             hide_index=True,

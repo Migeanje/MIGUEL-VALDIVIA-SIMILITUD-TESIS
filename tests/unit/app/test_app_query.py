@@ -44,7 +44,7 @@ from thematic_redundancy.app.query import (
 )
 from thematic_redundancy.corpus.ficha import Ficha, doc_code_for
 from thematic_redundancy.gaps import results_store as gap_store
-from thematic_redundancy.recommendation.alternatives import alternative_lines
+from thematic_redundancy.recommendation.alternatives import NearbyGap, alternative_lines
 from thematic_redundancy.recommendation.antecedents import rank_antecedents
 from thematic_redundancy.redundancy.saturation import saturation_quartiles
 from thematic_redundancy.redundancy.search import cosine_top_k
@@ -447,14 +447,85 @@ def test_the_answer_ranks_the_similar_theses_antecedents_and_lines_by_t22_and_t2
         index.topic_map,
         index.supports,
         neighbor_topics=recommender.neighbor_topics,
-        nearby_gaps=recommender.nearby_gaps,
+        nearby_gaps=len(index.supports),
         neighbor_reference="proposal",
         pair_anchor="midpoint",
         max_distance=None,
     )
     assert answer.lines == expected
     assert {n.topic for n in answer.lines.neighbors} == {1, 2}
-    assert len(answer.lines.gaps) == recommender.nearby_gaps
+    assert len(answer.lines.gaps) == len(STABLE_GAPS)
+
+
+def anchor_of(gap: NearbyGap) -> tuple[int, ...]:
+    return gap.topics if gap.anchor_topic is None else (gap.anchor_topic,)
+
+
+def test_the_nearby_gaps_are_grouped_by_their_anchor_nearest_first(
+    project: Project, fake_models
+) -> None:
+    encoder = encoder_of(project, fake_models)
+    index = index_of(project)
+
+    answer = answer_query(represent(MAINTENANCE, encoder), index)
+
+    groups = answer.gap_groups
+    assert query.NEARBY_GAP_GROUPS == 3
+    assert index.settings.gap_groups == query.NEARBY_GAP_GROUPS
+    assert [group.rank for group in groups] == [1, 2, 3]
+    anchors = list(dict.fromkeys(anchor_of(gap) for gap in answer.lines.gaps))
+    assert len(anchors) == 4
+    assert [group.anchor for group in groups] == anchors[:3]
+    # Each group holds every gap of its anchor, in the ranking's order, and no other.
+    for group in groups:
+        assert group.gaps == tuple(g for g in answer.lines.gaps if anchor_of(g) == group.anchor)
+        assert group.similarity == group.gaps[0].similarity
+    assert groups[0].anchor == (0,)
+    assert [gap.rule for gap in groups[0].gaps] == ["c", "d"]
+    assert [group.similarity for group in groups] == sorted(
+        (group.similarity for group in groups), reverse=True
+    )
+    shown = {id(gap) for group in groups for gap in group.gaps}
+    assert all(id(g) not in shown for g in answer.lines.gaps if anchor_of(g) == anchors[3])
+
+
+def test_a_pair_anchored_at_its_nearer_topic_joins_that_topics_group(
+    project: Project, fake_models
+) -> None:
+    encoder = encoder_of(project, fake_models)
+    index = index_of(project)
+    lines = alternative_lines(
+        represent(MAINTENANCE, encoder),
+        index.topic_map,
+        index.supports,
+        neighbor_topics=0,
+        nearby_gaps=len(index.supports),
+        neighbor_reference="proposal",
+        pair_anchor="nearer_topic",
+        max_distance=None,
+    )
+
+    groups = query.group_nearby_gaps(lines.gaps, 10)
+
+    assert groups[0].anchor == (0,)
+    assert sorted(group.anchor for group in groups) == [(0,), (1,), (2,)]
+    assert [gap.rule for gap in groups[0].gaps] == ["b", "c", "d"]
+    assert [group.rank for group in groups] == [1, 2, 3]
+
+
+def test_fewer_anchors_than_groups_give_every_anchor_and_zero_groups_none(
+    project: Project, fake_models
+) -> None:
+    encoder = encoder_of(project, fake_models)
+    answer = answer_query(represent(MAINTENANCE, encoder), index_of(project))
+
+    every = query.group_nearby_gaps(answer.lines.gaps, 10)
+
+    assert len(every) == 4
+    assert sum(len(group.gaps) for group in every) == len(STABLE_GAPS)
+    assert query.group_nearby_gaps(answer.lines.gaps, 0) == ()
+    with pytest.raises(ValueError, match="groups"):
+        query.group_nearby_gaps(answer.lines.gaps, -1)
 
 
 def test_each_nearby_gap_is_one_of_the_gap_pages_stable_gaps(project: Project, fake_models) -> None:
@@ -465,8 +536,10 @@ def test_each_nearby_gap_is_one_of_the_gap_pages_stable_gaps(project: Project, f
     answer = answer_query(represent(MAINTENANCE, encoder), index)
 
     found = query.nearby_stable_gaps(answer, index, records)
-    assert len(found) == len(answer.lines.gaps)
-    for nearby, gap in found:
+    assert [(group.rank, nearby) for group, nearby, _ in found] == [
+        (group.rank, nearby) for group in answer.gap_groups for nearby in group.gaps
+    ]
+    for _, nearby, gap in found:
         assert gap.row.rule == nearby.rule
         assert gap.row.topics == nearby.topics
 
