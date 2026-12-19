@@ -819,16 +819,19 @@ Browse the topic map and the research gaps of a snapshot, and query a thesis pro
 them (T28), in Spanish (O01). Start it from the project root:
 
 ```sh
-uv run streamlit run src/thematic_redundancy/app/main.py
-uv run streamlit run src/thematic_redundancy/app/main.py -- --snapshot-id 20261002T224412Z
+uv run streamlit run src/thematic_redundancy/app/server.py
+uv run streamlit run src/thematic_redundancy/app/server.py -- --snapshot-id 20261002T224412Z
 ```
 
-The arguments after `--` are the app's own: `--project-root` (the folder that holds
-`config/default.yaml`; default: the current directory) and `--snapshot-id` (default: the snapshot
-harvested last). Streamlit reads `.streamlit/config.toml` from the folder it starts in, so start
-it from the project root. The app serves `http://localhost:8501/` (the map),
-`http://localhost:8501/consulta` (the query) and `http://localhost:8501/vacios` (the gaps);
-`--server.port` picks another port.
+`server.py` serves the app of `main.py` and loads the query view's index and the language model
+before it accepts a visit, so the server takes longer to start and the first proposal does not
+wait for the model (T28b note 8); `streamlit run src/thematic_redundancy/app/main.py` still serves
+the same app, loading the model at the first query instead. The arguments after `--` are the
+app's own: `--project-root` (the folder that holds `config/default.yaml`; default: the current
+directory) and `--snapshot-id` (default: the snapshot harvested last). Streamlit reads
+`.streamlit/config.toml` from the folder it starts in, so start it from the project root. The app
+serves `http://localhost:8501/` (the map), `http://localhost:8501/consulta` (the query) and
+`http://localhost:8501/vacios` (the gaps); `--server.port` picks another port.
 
 | Page | What it shows |
 |---|---|

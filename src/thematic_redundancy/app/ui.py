@@ -4,6 +4,8 @@ Spanish error messages and the provisional notice.
 Streamlit's cache wraps the data layer's loaders and nothing else: it holds their results in
 the server's memory, keyed by the project root and the snapshot, and never on disk; the query
 view's index and the language model are cached resources, shared read-only by every session.
+:func:`preload` fills those resources before a session opens, when the server starts through
+``server.py`` (T28b note 8), so that the first proposal does not wait for the model.
 A proposal's answer is never cached: nothing a user types or selects is kept beyond the widgets
 of their session, and no proposal text reaches the server's log. A loader whose artifact or
 model cannot be used shows its Spanish message
@@ -15,7 +17,8 @@ gets the English detail, which names files and models only; no traceback reaches
 import logging
 import os
 import sys
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import pandas as pd
@@ -90,11 +93,47 @@ def _proposal_encoder(root: str, snapshot_id: str | None) -> ProposalEncoder:
     return query.load_proposal_encoder(_sources(root, snapshot_id), _query_index(root, snapshot_id))
 
 
+def _cache_key(chosen: AppSettings) -> tuple[str, str | None]:
+    """Return the cached loaders' arguments for the app's settings: the resolved project root
+    and the snapshot, the same for :func:`preload` and for every page."""
+    return str(Path(chosen.project_root).resolve()), chosen.snapshot_id
+
+
+def preload(argv: Sequence[str]) -> bool:
+    """Load the query view's index and the language model into the shared caches, for the
+    app's arguments ``argv`` (those after ``--``), as the query page loads them.
+
+    Returns whether both loaded. A problem is logged, with names only, and left for the pages,
+    which show its Spanish message when a visitor opens them; nothing here reads a proposal.
+    """
+    try:
+        chosen = data.parse_arguments(argv)
+    except SettingsError as error:
+        LOGGER.warning("the app's arguments were refused: %s", error)
+        return False
+    key = _cache_key(chosen)
+    started = time.perf_counter()
+    try:
+        _query_index(*key)
+        _proposal_encoder(*key)
+    except ArtifactError as error:
+        LOGGER.warning("a saved artifact cannot be used: %s", error)
+        return False
+    except ModelError as error:
+        LOGGER.warning("the language model cannot be used: %s", error)
+        return False
+    LOGGER.info(
+        "the query view's index and the language model loaded in %.1f s",
+        time.perf_counter() - started,
+    )
+    return True
+
+
 def _loaded[T](loader: Callable[[str, str | None], T]) -> T:
     """Return what ``loader`` reads for the app's settings, or show why it cannot and stop."""
     chosen = settings()
     try:
-        return loader(str(Path(chosen.project_root).resolve()), chosen.snapshot_id)
+        return loader(*_cache_key(chosen))
     except ArtifactError as error:
         LOGGER.warning("a saved artifact cannot be used: %s", error)
         st.error(texts.error_message(error))

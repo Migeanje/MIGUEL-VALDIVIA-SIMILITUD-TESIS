@@ -32,6 +32,8 @@ def test_the_image_installs_the_lock_offline_and_loads_models_offline() -> None:
     ):
         assert setting in DOCKERFILE
     assert "--server.address=0.0.0.0" in DOCKERFILE
+    # The server entry point loads the language model before the container accepts a visit.
+    assert '"streamlit", "run", "src/thematic_redundancy/app/server.py"' in DOCKERFILE
     # Without a browser address, a wildcard server address makes Streamlit look up the public IP.
     assert '"--browser.serverAddress=localhost"' in DOCKERFILE
 

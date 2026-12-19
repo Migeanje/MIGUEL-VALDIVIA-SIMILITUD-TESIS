@@ -171,7 +171,10 @@ traceback, in the browser. The app serves port 8501 unless `--server.port` picks
 
 Memory (M, 2026-12-12, on this machine): the app's process held about 252 MB with the map
 and the gaps loaded, and peaked at 2,522 MB once the first query loaded the winner's model
-(mpnet); it stayed near 2.4 GB afterwards. A host for the app therefore needs about 3 GB of
+(mpnet); it stayed near 2.4 GB afterwards. Started through `server.py`, which loads the model
+before it accepts a visit (T28b note 8), the process held 2,481 and 2,485 MB as soon as it
+answered (two starts, peaks 2,499 and 2,504 MB) and 2,492 MB after two queries (peak 2,512 MB;
+M, 2026-12-19); `main.py` alone held 79 MB at its start. A host for the app therefore needs about 3 GB of
 memory or more (estimate), which rules out hosts that give 1 or 2 GB.
 
 ## Docker
@@ -179,4 +182,4 @@ memory or more (estimate), which rules out hosts that give 1 or 2 GB.
 The app runs in a container too (T29, O07): `Dockerfile` builds `python:3.13-slim` with uv
 0.12.22 and the locked dependencies, CPU torch included, and mounts `data/`, `results/` and
 the Hugging Face cache read-only, so the models load offline ([how to run](how_to_run.md#the-app-in-docker)).
-The image is 3.62 GB (M, 2026-12-12). The pipeline itself runs natively (D08).
+The image is 3.63 GB (M, 2026-12-19; 3.62 GB on 2026-12-12). The pipeline itself runs natively (D08).

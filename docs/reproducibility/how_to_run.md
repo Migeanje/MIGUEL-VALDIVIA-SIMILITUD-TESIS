@@ -287,13 +287,13 @@ records of steps 16 and 18 are moved away and those steps run again by the same 
 ## The app
 
 ```sh
-uv run streamlit run src/thematic_redundancy/app/main.py
-uv run streamlit run src/thematic_redundancy/app/main.py -- --snapshot-id 20261002T224412Z
+uv run streamlit run src/thematic_redundancy/app/server.py
+uv run streamlit run src/thematic_redundancy/app/server.py -- --snapshot-id 20261002T224412Z
 ```
 
 | Command | Inputs | Outputs | Nature | Time |
 |---|---|---|---|---|
-| `streamlit run src/thematic_redundancy/app/main.py` (T28), from the project root, so that it reads `.streamlit/config.toml` | T19's records and map, the gap run's records and members, the fichas, each checked against its manifest; for the query page, the winner's document vectors, the chunk manifest, the winner's model and every configured tokenizer from the cache | None: it writes no file and keeps no query; it serves `http://localhost:8501/` (the map), `/consulta` (the query) and `/vacios` (the gaps) | Read-only and repeatable, any time after step 16; it shows no redundancy verdict until step 30 calibrates τ | Server healthy after 3.1–3.6 s; the first query after a start 31.9–65.3 s (the model's cold load); later queries 0.15–0.20 s in process and about 1 s in the browser |
+| `streamlit run src/thematic_redundancy/app/server.py` (T28; `server.py` serves `main.py`'s app and loads the query view's index and the model before it accepts a visit, T28b note 8; `main.py` alone loads them at the first query), from the project root, so that it reads `.streamlit/config.toml` | T19's records and map, the gap run's records and members, the fichas, each checked against its manifest; for the query page, the winner's document vectors, the chunk manifest, the winner's model and every configured tokenizer from the cache | None: it writes no file and keeps no query; it serves `http://localhost:8501/` (the map), `/consulta` (the query) and `/vacios` (the gaps) | Read-only and repeatable, any time after step 16; it shows no redundancy verdict until step 30 calibrates τ | With `server.py` (M, 2026-12-19): healthy after 46.2 s (the model's files not yet in the system's file cache) and 16.6 s (a second start), the model loaded; then the first query 0.42 s and the next 0.21 s in the browser. With `main.py` alone: healthy after 2.0–3.6 s; the first query after a start 31.9–65.3 s (the model's cold load); later queries 0.15–0.20 s in process and about 1 s in the browser |
 
 ## The app in Docker
 
@@ -320,12 +320,12 @@ since the container loads them with `HF_HUB_OFFLINE=1` and downloads nothing.
 
 | Item | Value |
 |---|---|
-| Base image | `python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7` (M, the digest the 2026-12-12 build used) |
+| Base image | `python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534`, CPython 3.13.18 (M, the digest the 2026-12-19 build resolved for the tag; the 2026-12-12 build used `168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7`) |
 | Dependencies | `uv sync --frozen --no-dev` with uv 0.12.22 from PyPI: 118 packages, torch 2.14.1+cpu (M); `es-core-news-md`, spaCy's Spanish model, is left out, since the app never loads it and the lock fetches it from GitHub (a test checks that the app imports no spaCy) |
-| Size | 3.62 GB (3,624,997,584 B, M); the virtual environment is 2.5 GB, torch 769 MB of it |
-| Build | 144.5 s with the base image already on the machine; the first build took 244.6 s (M) |
+| Size | 3.63 GB (3,625,246,619 B, M, 2026-12-19; 3,624,997,584 B on 2026-12-12); the virtual environment is 2.5 GB, torch 769 MB of it |
+| Build | 144.5 s with the base image already on the machine; the first build took 244.6 s; 153.6 s on 2026-12-19, when a changed `README.md`, which is copied before the dependencies, made uv download them again (M) |
 | Network at run time | None: the server listens on every interface inside the container, and the browser address is `localhost`, so Streamlit never asks a public service for the machine's IP; it sends no usage statistics |
-| Memory | About 71 MiB at start and 1.47 GiB at the peak sampled during the first query (`docker stats`, M); the Docker Desktop VM had 7.6 GiB |
+| Start and memory | With `server.py` (M, 2026-12-19): healthy after 13.2 s with the model loaded, 1.486 GiB right after the start and 1.5 GiB after the first query, which took 1.44 s in the browser (`docker stats`). Before, with `main.py` (M, 2026-12-12): healthy after 3.0–3.1 s, about 71 MiB at start and 1.47 GiB at the peak sampled during the first query. The Docker Desktop VM had 7.6 GiB |
 | Pipeline commands | Not in the image: the full cleaning (T09) needs spaCy's Spanish model; run the pipeline natively |
 
 ## Checks

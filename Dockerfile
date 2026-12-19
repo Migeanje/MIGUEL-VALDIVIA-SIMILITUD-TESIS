@@ -37,5 +37,6 @@ EXPOSE 8501
 # interface so that the published port reaches it. Listening on 0.0.0.0 with no browser address
 # makes Streamlit ask checkip.amazonaws.com for the machine's public IP, only to print it: the
 # browser address localhost (the published port is opened at http://localhost:8501) stops that
-# request, so the container makes none.
-CMD ["uv", "run", "--frozen", "--no-sync", "streamlit", "run", "src/thematic_redundancy/app/main.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.serverAddress=localhost"]
+# request, so the container makes none. server.py loads the language model before the server
+# accepts a visit (T28b note 8).
+CMD ["uv", "run", "--frozen", "--no-sync", "streamlit", "run", "src/thematic_redundancy/app/server.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.serverAddress=localhost"]

@@ -3,6 +3,9 @@
     uv run streamlit run src/thematic_redundancy/app/main.py [-- [--project-root PATH]
         [--snapshot-id ID]]
 
+``server.py`` serves this same script and loads the language model when the server starts
+(T28b note 8); run this script alone, and the model loads at the first query.
+
 ``--project-root`` is the folder that holds ``config/default.yaml`` (default: the current
 directory), and ``--snapshot-id`` the corpus snapshot (default: the one harvested last). The
 project's ``.streamlit/config.toml`` turns Streamlit's usage statistics off and runs the server

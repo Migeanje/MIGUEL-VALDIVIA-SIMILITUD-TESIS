@@ -13,6 +13,8 @@ from thematic_redundancy.app import texts
 
 APP_DIR = Path(__file__).resolve().parent
 MAIN_SCRIPT = "main.py"
+SERVER_SCRIPT = "server.py"
+"""The server entry point, which serves ``main.py`` with the model loaded at start."""
 
 
 @dataclass(frozen=True)
